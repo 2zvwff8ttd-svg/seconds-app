@@ -46,8 +46,11 @@ for t in E['lines']: add(t, tone(620, 0.07, 60, 0.002, 0.02))
 add(E['all'], tone(110, 0.26, 260, 0.004, 0.09))                   # 全員、暇だった
 add(E['press'], tone(70, 0.38, 200, 0.002, 0.06))                  # 🔥を押す
 add(E['lit'], whoosh(0.10, 420))                                   # 炎が広がる
+add(E['notif'], tone(988, 0.15, 500, 0.004, 0.14)); add(E['notif'] + 0.11, tone(1319, 0.13, 600, 0.004, 0.18))  # 通知の音
+add(E['notifTap'], click(1800, 0.13, 20))
 add(E['joinTap'], click(1800, 0.14, 20))                           # 行ける！を押す
-add(E['joinDing'], tone(880, 0.16, 650, 0.004, 0.18)); add(E['joinDing'], tone(1320, 0.10, 650, 0.004, 0.14))
+add(E['chatTap'], click(1800, 0.13, 20))                           # チャットを開く
+for t in E['msgs']: add(t, tone(740, 0.12, 120, 0.003, 0.05, 990))  # メッセージが届く
 peak = max(abs(x) for x in buf) or 1
 g = 0.8 / peak if peak > 0.8 else 1
 with wave.open(sys.argv[1], 'wb') as w:

@@ -13,8 +13,29 @@ const T0 = new Date('2026-12-16T14:15:00+09:00');
   const W = 390, H = 646; // 9:16 からステータスバー（47pt）を除いた高さ
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1080 / W });
   await ctx.addInitScript(([s]) => { localStorage.setItem('sb-mock-auth-token', s); localStorage.setItem('majihima.whatsNewSeen', '1.0.9'); localStorage.setItem('majihima.homeTourSeen', '1'); localStorage.setItem('majihima.onboardingSeen', '1'); }, [JSON.stringify(session)]);
-  await ctx.route('http://mock.local/**', (r) => r.fulfill(mock.handle(r.request())));
+  await ctx.route('http://mock.local/**', (r) => r.fulfill(mock.handle(r.request(), process.env.LOG ? (m) => console.log('API', m) : undefined)));
   await ctx.route('http://app.local/**', serve(WEB));
+  // リアルタイム更新（Supabase Realtime の phoenix プロトコル v2）を作り物で返す。__EMIT__(table) で「変更があった」と知らせる
+  const subs = [];
+  await ctx.routeWebSocket(/mock\.local/, (ws) => {
+    ws.onMessage((raw) => {
+      let m; try { m = JSON.parse(String(raw)); } catch { return; }
+      const [jr, ref, topic, event, payload] = m;
+      if (event === 'phx_join') {
+        const pcs = ((payload && payload.config && payload.config.postgres_changes) || []).map((c, i) => ({ ...c, id: 1000 + subs.length * 10 + i }));
+        subs.push({ ws, jr, topic, pcs });
+        ws.send(JSON.stringify([jr, ref, topic, 'phx_reply', { status: 'ok', response: { postgres_changes: pcs } }]));
+        ws.send(JSON.stringify([jr, null, topic, 'system', { status: 'ok', message: 'Subscribed to PostgreSQL', extension: 'postgres_changes', channel: topic.replace('realtime:', '') }]));
+      } else if (ref) {
+        ws.send(JSON.stringify([jr, ref, topic, 'phx_reply', { status: 'ok', response: {} }]));
+      }
+    });
+  });
+  globalThis.__EMIT__ = (table) => {
+    for (const s of subs) for (const c of s.pcs) if (c.table === table) {
+      s.ws.send(JSON.stringify([s.jr, null, s.topic, 'postgres_changes', { ids: [c.id], data: { schema: 'public', table, commit_timestamp: new Date().toISOString(), eventType: 'INSERT', type: 'INSERT', new: {}, old: {}, columns: [], errors: null } }]));
+    }
+  };
   const p = await ctx.newPage();
   await p.clock.install({ time: T0 });
   globalThis.__NOW__ = T0.getTime();

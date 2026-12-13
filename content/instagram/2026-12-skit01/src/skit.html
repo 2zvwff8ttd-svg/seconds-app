@@ -68,6 +68,18 @@
   .list .li { font-size: 18px; font-weight: 700; line-height: 1.5; margin-bottom: 12px; opacity: 0; }
   .list .li span { font-weight: 500; color: #75716A; margin-right: 8px; }
   .handle { position: absolute; left: 36px; top: 520px; font-size: 13px; font-weight: 500; color: #75716A; }
+  /* 友達（はる）のロック画面。どこの機種のものでもない、ふつうのロック画面 */
+  #lock { background: linear-gradient(170deg, #9AA8C7 0%, #6D7FA8 45%, #3F4C6E 100%); color: #fff; }
+  #lock .status { color: #fff; }
+  #lock .date { position: absolute; top: 92px; width: 100%; text-align: center; font-size: 18px; font-weight: 500; opacity: 0.92; }
+  #lock .clock2 { position: absolute; top: 112px; width: 100%; text-align: center; font-size: 86px; font-weight: 500; letter-spacing: -1px; font-feature-settings: 'tnum' 1; }
+  #lock .who2 { position: absolute; top: 104px; }
+  .notif { position: absolute; left: 12px; right: 12px; top: 300px; border-radius: 22px; background: rgba(245,245,248,0.9); color: #1A1A1A; padding: 12px 14px 13px; box-shadow: 0 8px 30px rgba(0,0,0,0.18); }
+  .notif .row1 { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6B6A75; }
+  .notif .row1 img { width: 22px; height: 22px; border-radius: 6px; }
+  .notif .row1 .now { margin-left: auto; }
+  .notif .tt { font-size: 15px; font-weight: 700; margin-top: 6px; }
+  .notif .bd { font-size: 14px; line-height: 1.45; margin-top: 2px; }
   /* 本物のアプリの画面 */
   #app { background: #FAFAFC; }
   #app img { position: absolute; top: 47px; left: 0; width: 390px; height: 646px; }
@@ -104,6 +116,16 @@
   </div>
 </div>
 <div id="all" class="layer paper"><div class="card"><div class="h">全員、<span class="hot">暇</span>だった。</div></div></div>
+<div id="lock" class="layer">
+  <div class="status"><span class="clock">14:16</span><span class="r icons3"></span></div>
+  <div class="date">12月16日(水)</div>
+  <div class="clock2">14:16</div>
+  <div class="notif" id="notif">
+    <div class="row1"><img src="icon.png"><span>マジ暇</span><span class="now">今</span></div>
+    <div class="tt"><span class="emoji">🔥</span> ゆうきさんが今暇です</div>
+    <div class="bd">「カフェ」・アプリを開くと「行ける！」で返事できます</div>
+  </div>
+</div>
 <div id="app" class="layer">
   <div class="status"><span class="clock">14:16</span><span class="r icons2"></span></div>
   <img id="appimg">
@@ -120,6 +142,7 @@
 const ICONS = `<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1A1A1A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1A1A1A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1A1A1A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1A1A1A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0z M3.5 6.9a6.4 6.4 0 0 1 9 0l-1.5 1.5a4.3 4.3 0 0 0-6 0z M1.3 4.7a9.5 9.5 0 0 1 13.4 0L13.2 6.2a7.4 7.4 0 0 0-10.4 0z" fill="#1A1A1A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" fill="none" stroke="#1A1A1A" opacity="0.4"/><rect x="2" y="2" width="15" height="9" rx="2" fill="#1A1A1A"/><rect x="24" y="4.5" width="2" height="4" rx="1" fill="#1A1A1A" opacity="0.4"/></svg>`;
 document.getElementById('icons').innerHTML = ICONS;
 document.querySelector('.icons2').innerHTML = ICONS;
+document.querySelector('.icons3').innerHTML = ICONS.replaceAll('#1A1A1A', '#fff');
 document.getElementById('keys').innerHTML = [
   ['→', 'g'], ['あ', 'a'], ['か', 'ka'], ['さ', 'sa'], ['⌫', 'g del'],
   ['↺', 'g'], ['た', 'ta'], ['な', 'na'], ['は', 'ha'], ['空白', 'g space'],
@@ -173,7 +196,7 @@ let T = 2.6;
 { // ゆうきが送る
   const s = buildKeys({ id: 'chat', from: T, who: 'yuki', clock: '14:02', typeAt: T + 0.3, per: 0.17, pause: 0.3, segs: [['きょうの', '今日の', ['今日の', 'きょうの', '今日']], ['ごご', '午後', ['午後', 'ごご', '午後から']], ['ひまなひと', '暇な人', ['暇な人', '暇な', 'ひまなひと']], ['〜', '', null]] }, 1);
   s.sendAt = s.typedEnd + 0.35;
-  s.reads = Array.from({ length: 8 }, (_, i) => s.sendAt + 0.55 + i * 0.3 + (i > 5 ? (i - 5) * 0.15 : 0));
+  s.reads = Array.from({ length: 8 }, (_, i) => s.sendAt + 0.5 + i * 0.25 + (i > 5 ? (i - 5) * 0.15 : 0));
   const last = s.reads[7];
   s.kbDownAt = last + 0.6; s.to = last + 2.1;
   SUBS.push([s.sendAt + 0.4, last + 0.6, 'ゆうき', '誰か1人くらい…'], [last + 0.7, s.to, 'ゆうき', '既読8で、返信0。']);
@@ -185,17 +208,24 @@ for (const [who, clock, segs, per, pause, delSlow, delFast, sub, seed] of [
   ['sora', '14:04', [['いきた', '', ['行きたい', '行きた', 'いきた']]], 0.26, 0.3, 0.22, 0.22, '誰か返してからにしよ', 3],
   ['mei', '14:06', [['え', 'え', ['え', 'ええ', 'えー']], ['いくいく', '行く行く', ['行く行く', '行く', 'いくいく']], ['！', '', null], ['ひましてた', '暇してた', ['暇してた', '暇', 'ひましてた']], ['〜', '', null]], 0.15, 0.3, 0.18, 0.07, '…いや、そこまで<br>仲良くないか', 4],
 ]) {
-  const s = buildKeys({ id: 'chat', from: T, who, clock, segs, typeAt: T + 0.35, per, pause, delAfter: 1.3, delSlow, delFast }, seed);
+  const s = buildKeys({ id: 'chat', from: T, who, clock, segs, typeAt: T + 0.35, per, pause, delAfter: 1.0, delSlow, delFast }, seed);
   s.kbDownAt = s.delEnd + 0.45; s.to = s.kbDownAt + 0.6;
   SUBS.push([s.typedEnd + 0.1, s.delEnd + 0.45, N[who], sub]);
   SCENES.push(s); T = s.to;
 }
-{ const s = { id: 'list', from: T, to: T + 4.2, lines: [0, 1, 2, 3, 4].map((i) => T + 0.3 + i * 0.65) }; SCENES.push(s); T = s.to; }
-SCENES.push({ id: 'all', from: T, to: T + 2.2 }); T += 2.2;
+{ const s = { id: 'list', from: T, to: T + 3.7, lines: [0, 1, 2, 3, 4].map((i) => T + 0.3 + i * 0.55) }; SCENES.push(s); T = s.to; }
+SCENES.push({ id: 'all', from: T, to: T + 1.8 }); T += 1.8;
 const PRESS = T; SCENES.push({ id: 'app', from: T, to: T + 107 / 30, frames: 'press' }); T += 107 / 30;
-const JOIN = T; SCENES.push({ id: 'app', from: T, to: T + 107 / 30, frames: 'join' }); T += 107 / 30;
-SCENES.push({ id: 'end', from: T, to: T + 2.4 }); T += 2.4;
-SUBS.push([PRESS + 0.2, JOIN - 0.1, '', '誘わなくても、<span class="emoji">🔥</span>を押すだけ。', 485], [JOIN + 0.15, JOIN + 107 / 30 - 0.1, '', '暇な人から、<br>返事が来る。', 265]);
+// 友達（はる）のスマホに通知が届く → 開いて「行ける！」→「チャット」→ ゆうきからメッセージ
+const LOCK = T; SCENES.push({ id: 'lock', from: T, to: T + 2.5 }); T += 2.5;
+const JOIN = T; const JC = 218; SCENES.push({ id: 'app', from: T, to: T + JC / 30, frames: 'joinchat', n: JC }); T += JC / 30;
+SCENES.push({ id: 'end', from: T, to: T + 2.2 }); T += 2.2;
+SUBS.push(
+  [PRESS + 0.2, LOCK, '', '誘わなくても、<span class="emoji">🔥</span>を押すだけ。', 485],
+  [LOCK + 0.5, JOIN, '', '暇な友達に、通知が届く。', 485],
+  [JOIN + 0.2, JOIN + 2.4, '', '「行ける！」を押すと、', 265],
+  [JOIN + 2.5, JOIN + JC / 30 - 0.1, '', 'そのまま、待ち合わせ。', 345],
+);
 const DURATION = Math.round(T * 10) / 10;
 // 効果音のための出来事の一覧（sfx.py が読む）
 window.EVENTS = {
@@ -206,7 +236,7 @@ window.EVENTS = {
   del: SCENES.filter((s) => s.keys).flatMap((s) => s.keys.filter((k) => k.kind === 'del').map((k) => k.t)),
   send: [SCENES[1].sendAt], reads: SCENES[1].reads,
   lines: SCENES.find((s) => s.id === 'list').lines, all: SCENES.find((s) => s.id === 'all').from,
-  press: PRESS + 0.8, lit: PRESS + 0.95, joinTap: JOIN + 1.0, joinDing: JOIN + 1.15,
+  press: PRESS + 0.8, lit: PRESS + 0.95, notif: LOCK + 0.35, notifTap: LOCK + 1.75, joinTap: JOIN + 0.9, chatTap: JOIN + 2.32, msgs: [JOIN + 4.04, JOIN + 5.24],
 };
 
 const show = (id) => document.querySelectorAll('.layer').forEach((l) => { l.style.display = l.id === id ? 'block' : 'none'; });
@@ -272,9 +302,10 @@ window.render = (t) => {
     show('chat'); renderChat({ who: 'yuki', clock: '14:15', kbDownAt: -1, anchorBottom: 530, markRead: true }, t);
     document.querySelector('#hook .h2').style.opacity = clamp((t - 1.0) / 0.25);
   } else if (s.id === 'chat') { show('chat'); renderChat(s, t); }
+  else if (s.id === 'lock') { show('lock'); const n = document.getElementById('notif'); const p = clamp((t - LOCK - 0.35) / 0.35); const e = 1 - Math.pow(1 - p, 3); n.style.opacity = p; n.style.transform = `translateY(${-40 * (1 - e)}px) scale(${t >= LOCK + 1.62 && t < LOCK + 1.9 ? 0.97 : 1})`; }
   else if (s.id === 'list') { show('list'); s.lines.forEach((a, i) => { document.getElementById('li' + i).style.opacity = clamp((t - a) / 0.2); }); }
   else if (s.id === 'app') {
-    show('app'); const i = Math.min(106, Math.floor((t - s.from) * 30 + 1e-6)); const img = document.getElementById('appimg');
+    show('app'); const i = Math.min((s.n || 107) - 1, Math.floor((t - s.from) * 30 + 1e-6)); const img = document.getElementById('appimg');
     const src = `frames/${s.frames}/${String(i).padStart(5, '0')}.png`;
     if (!img.src.endsWith(src)) { loading = new Promise((res) => { img.onload = res; img.onerror = res; }); img.src = src; }
   }
@@ -286,7 +317,7 @@ window.render = (t) => {
   el.style.top = (sub && sub[4] ? sub[4] : 205) + 'px';
   // 押したところ（画面収録の「タッチを表示」のような丸）
   const tap = document.getElementById('tap');
-  const TAPS = [[PRESS + 0.78, PRESS + 1.05, 195, 276], [JOIN + 0.98, JOIN + 1.22, 299, 506]];
+  const TAPS = [[PRESS + 0.78, PRESS + 1.05, 195, 276], [LOCK + 1.62, LOCK + 1.9, 318, 352], [JOIN + 0.88, JOIN + 1.1, 309, 507], [JOIN + 2.3, JOIN + 2.52, 300, 507]];
   const tp = TAPS.find(([a, b]) => t >= a && t < b);
   tap.style.display = tp ? 'block' : 'none';
   if (tp) { tap.style.left = tp[2] + 'px'; tap.style.top = tp[3] + 'px'; }

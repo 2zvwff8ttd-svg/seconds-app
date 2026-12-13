@@ -12,6 +12,7 @@ const db = {
   instant_availability: [],
   play_invites: [],
   notifications: [],
+  plan_messages: [],
 };
 function filterRows(rows, params) {
   for (const [k, v] of params) {
