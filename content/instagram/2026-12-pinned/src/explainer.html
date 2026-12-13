@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/700.css">
+<style>
+  /*
+   * 固定用リール「マジ暇って何？」（22.8秒）
+   * 目的: プロフィールに来た人が「何のアプリか・誰に見えるか・何ができるか」を、本物の画面で一目で分かる
+   * 寸劇（トーク画面と通知）とは見た目を変えて、「見出し＋本物の画面の窓」のカード形式にする
+   *
+   * 見た目の決まり（デザインの決まり.md と同じ）
+   * - 紙 #F7F5F0・墨 #1A1A1A・灰 #75716A。オレンジ #D9480F は1画面に1か所（その場面でいちばん言いたい言葉）
+   * - 左揃え・左端 x=36。見出しは30pt/700、補足は16pt/500。見出しと補足は y=92〜200 に固定
+   * - 本物の画面の窓: 幅342×高さ380、角30、やわらかい影。画面の中の「見てほしい場所」にカメラが寄る
+   * - 上の3本の線は「今、3つのうちの何番目か」。見ている人が迷わないように
+   * - 動き: 窓は横からすっと入る（0.3秒）。カメラの寄りは0.4〜0.6秒でなめらかに。跳ねる動きは使わない
+   * - 画面は 390×693pt（9:16）で作り、2.77倍で 1080×1920 に書き出す
+   */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 390px; height: 693px; overflow: hidden; }
+  body { font-family: 'Noto Sans JP', sans-serif; font-feature-settings: 'palt' 1; letter-spacing: 0.02em; color: #1A1A1A; background: #F7F5F0; -webkit-font-smoothing: antialiased; position: relative; }
+  .emoji { font-family: 'Noto Color Emoji', sans-serif; font-feature-settings: normal; }
+  .hot { color: #D9480F; }
+  #bars { position: absolute; left: 36px; top: 66px; display: flex; gap: 6px; }
+  #bars i { display: block; width: 34px; height: 4px; border-radius: 2px; background: #D8D4CC; }
+  #bars i.on { background: #1A1A1A; }
+  .tx { position: absolute; left: 36px; right: 30px; opacity: 0; }
+  .h { top: 90px; font-size: 30px; font-weight: 700; line-height: 1.38; }
+  .s { top: 178px; font-size: 16px; font-weight: 500; line-height: 1.5; color: #75716A; }
+  #win { position: absolute; left: 24px; top: 222px; width: 342px; height: 380px; border-radius: 30px; overflow: hidden; background: #FAFAFC;
+         box-shadow: 0 14px 40px rgba(26,26,26,0.14), 0 0 0 1px rgba(26,26,26,0.06); }
+  #cam { position: absolute; left: 0; top: 0; width: 390px; transform-origin: 0 0; }
+  #shot { display: block; width: 390px; height: auto; }
+  #fx { position: absolute; left: 0; top: 0; width: 390px; height: 646px; }
+  .rip { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid rgba(26,26,26,0.5); background: rgba(26,26,26,0.1); opacity: 0; }
+  .finger { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(255,255,255,0.6); border: 2.5px solid rgba(26,26,26,0.35); box-shadow: 0 2px 8px rgba(0,0,0,0.18); opacity: 0; }
+  #ring { position: absolute; border: 3.5px solid #D9480F; border-radius: 22px; opacity: 0; }
+  /* 最後のカード */
+  #end { position: absolute; inset: 0; background: #F7F5F0; opacity: 0; display: none; }
+  #end img { position: absolute; left: 36px; top: 170px; width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 6px 18px rgba(26,26,26,0.16); }
+  #end .e1 { position: absolute; left: 36px; right: 30px; top: 256px; font-size: 36px; font-weight: 700; line-height: 1.35; }
+  #end .e2 { position: absolute; left: 36px; right: 30px; top: 372px; font-size: 16px; font-weight: 500; line-height: 1.6; color: #75716A; }
+  #end .e3 { position: absolute; left: 36px; top: 520px; font-size: 13px; font-weight: 500; color: #75716A; }
+</style></head>
+<body>
+  <div id="bars"><i></i><i></i><i></i></div>
+  <div class="tx h" id="h0"></div><div class="tx h" id="h1"></div>
+  <div class="tx s" id="s0"></div><div class="tx s" id="s1"></div>
+  <div id="win"><div id="cam"><img id="shot"><div id="fx"></div></div></div>
+  <div id="end"><img src="icon.png"><div class="e1">暇な友達が、<br><span class="hot">すぐわかる。</span></div><div class="e2">友達と一緒に入ってね<br>プロフのリンクから</div><div class="e3">マジ暇｜@majihima.app</div></div>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => x * x * (3 - 2 * x);
+const out3 = (x) => 1 - Math.pow(1 - x, 3);
+const S0 = 342 / 390, WX = 171, WY = 190;
+const COL = (d) => 56 + 12 + (d - 1) * ((310 - 12) / 7) + (310 - 12) / 14;   // My Time の表の列の中心
+const ROWH = 192 / 2.7692307692, ROW = (h) => 99 + ((h - 8) / 2) * (ROWH + 2) + ROWH / 2;
+
+// カメラ: [秒, 見る場所のx, y（画面の中の座標pt）, ズーム] をなめらかにつなぐ
+function cam(keys, u) {
+  if (u <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 1; i < keys.length; i++) if (u <= keys[i][0]) {
+    const a = keys[i - 1], b = keys[i], k = ease((u - a[0]) / (b[0] - a[0]));
+    return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * k);
+  }
+  return keys[keys.length - 1].slice(1);
+}
+
+const SC = [];
+let T = 0;
+const add = (o) => { o.from = T; o.to = T + o.dur; T += o.dur; SC.push(o); return o; };
+const TRANS = [];
+
+// 0. つかみ: 本物の画面が最初から見えている
+add({ id: 'hook', dur: 2.4, bars: 0, dir: 'ex-press', frame: () => 0,
+  cam: [[0, 195, 240, 1.0], [2.4, 195, 215, 1.07]],
+  h: '友達と、<br><span class="hot">暇</span>を合わせるアプリ。', subs: [[0, ''], [1.2, 'できることは、3つだけ。']] });
+
+// 1. 🔥を押すと、友達に届く
+add({ id: 'press', dur: 4.6, bars: 1, dir: 'ex-press', frame: (u) => Math.min(106, Math.round(u * 30)),
+  cam: [[0, 195, 235, 1.0], [0.6, 195, 215, 1.0], [0.9, 195, 200, 1.16], [2.5, 195, 215, 1.05], [4.6, 195, 240, 1.0]],
+  h: '<span class="emoji">🔥</span>を押すと、<br>友達に<span class="hot">届く</span>。', subs: [[0, 'ボタンは、1つだけ。'], [1.05, '友達に「今暇」が届く。']],
+  taps: [[0.8, 195, 198]] });
+
+// 2. 見せる相手は、選べる
+add({ id: 'sheet', dur: 4.3, bars: 2, dir: 'ex-sheet', frame: (u) => Math.min(176, 22 + Math.round(u * 30)),
+  cam: [[0, 195, 250, 1.0], [0.55, 195, 300, 1.0], [1.45, 195, 330, 1.0], [1.7, 195, 462, 1.12], [4.0, 195, 462, 1.12], [4.3, 195, 330, 1.0]],
+  h: '見せる相手は、<br><span class="hot">選べる</span>。', subs: [[0, '札をタップすると、'], [0.7, '誰に見せるか、決められる。'], [1.83, '親友だけ → 2人にだけ届く'], [3.5, '友達 → 3人に届く']],
+  taps: [[0.07, 195, 336], [1.83, 107, 505], [3.5, 282, 505]] });
+
+// 3a. 空き時間を、なぞって塗る
+{
+  const EV = { s3: 91, s4: 125, s5: 176, s6: 227 }, SP = 1.8, F0 = 45;
+  const u = (f) => (f - F0) / (30 * SP);
+  const stroke = (d, h1, h2, ev) => { const n = Math.max(1, Math.round((Math.abs(ROW(h2) - ROW(h1))) / 4)); return { x: COL(d), y1: ROW(h1), y2: ROW(h2), u0: u(ev), u1: u(ev + 9 + n + 5), uMove: u(ev + 9), uEnd: u(ev + 9 + n) }; };
+  add({ id: 'paint', dur: 4.9, bars: 3, dir: 'ex-mytime', frame: (uu) => Math.min(309, F0 + Math.round(uu * 30 * SP)),
+    cam: [[0, 195, 285, 1.0], [4.9, 195, 280, 1.0]],
+    h: '空き時間を、<br><span class="hot">なぞって</span>塗る。', subs: [[0, 'My Time を開いて、'], [0.7, 'なぞるだけで、空き時間が入る。']],
+    fingers: [stroke(3, 16, 16, EV.s3), stroke(4, 12, 14, EV.s4), stroke(5, 14, 16, EV.s5), stroke(6, 12, 14, EV.s6)] });
+}
+
+// 3b. 友達と重なる日が、自動でわかる
+add({ id: 'overlap', dur: 3.8, bars: 3, dir: 'ex-overlap', frame: (u) => Math.min(143, 28 + Math.round(u * 30)),
+  cam: [[0, 195, 278, 1.0], [2.4, 195, 278, 1.0], [3.8, 195, 318, 1.0]],
+  h: '友達と重なる日が、<br><span class="hot">自動</span>でわかる。', subs: [[0, '友達の空きと、自動で重なる。'], [2.4, '金曜は、3人と会える。']],
+  ring: { u: 2.4, x: 21, y: 380, w: 348, h: 84 } });
+
+// 4. 最後
+const END = add({ id: 'end', dur: 2.8, bars: 4, end: true });
+const DURATION = Math.round(T * 10) / 10;
+
+// 効果音のための時刻の一覧
+const EVENTS = { duration: DURATION, taps: [], thump: [], lit: [], ticks: [], chime: [], swish: [], ding: [] };
+for (const s of SC) {
+  if (s.id !== 'hook') EVENTS.swish.push(s.from + 0.02);
+  (s.taps || []).forEach(([u]) => EVENTS.taps.push(s.from + u));
+  if (s.id === 'press') { EVENTS.thump.push(s.from + 0.8); EVENTS.lit.push(s.from + 0.95); }
+  (s.fingers || []).forEach((f) => EVENTS.ticks.push(s.from + f.u0));
+  if (s.ring) EVENTS.chime.push(s.from + s.ring.u);
+  if (s.id === 'sheet') { EVENTS.ding.push(s.from + 1.83 + 0.05); EVENTS.ding.push(s.from + 3.5 + 0.05); }
+}
+window.EVENTS = EVENTS;
+
+const shot = document.getElementById('shot'), camEl = document.getElementById('cam'), fx = document.getElementById('fx');
+const win = document.getElementById('win'), bars = [...document.querySelectorAll('#bars i')];
+let loading = null, cur = -1, hIdx = 0, sIdx = 0, lastSub = null, lastH = null;
+function setText(pair, idxName, el0, el1, html) {}
+
+function build(s) {
+  fx.innerHTML = '';
+  (s.taps || []).forEach(([u, x, y], i) => { const d = document.createElement('div'); d.className = 'rip'; d.id = 'rip' + i; d.style.left = x + 'px'; d.style.top = y + 'px'; fx.appendChild(d); });
+  (s.fingers || []).forEach((f, i) => { const d = document.createElement('div'); d.className = 'finger'; d.id = 'fg' + i; fx.appendChild(d); });
+  if (s.ring) { const d = document.createElement('div'); d.id = 'ring'; d.style.left = s.ring.x + 'px'; d.style.top = s.ring.y + 'px'; d.style.width = s.ring.w + 'px'; d.style.height = s.ring.h + 'px'; fx.appendChild(d); }
+}
+
+window.render = (t) => {
+  loading = null;
+  const i = SC.findIndex((s) => t >= s.from && t < s.to); const idx = i < 0 ? SC.length - 1 : i; const s = SC[idx];
+  const u = t - s.from;
+  if (idx !== cur) { cur = idx; if (!s.end) build(s); lastSub = lastH = null; }
+  // 上の3本の線
+  bars.forEach((b, k) => b.classList.toggle('on', k < s.bars));
+  document.getElementById('bars').style.opacity = 1;
+  // 最後のカード
+  const endEl = document.getElementById('end');
+  endEl.style.display = s.end ? 'block' : 'none'; endEl.style.opacity = s.end ? out3(clamp(u / 0.35)) : 0;
+  for (const id of ['h0', 'h1', 's0', 's1']) if (s.end) document.getElementById(id).style.opacity = 0;
+  win.style.display = s.end ? 'none' : 'block';
+  if (s.end) return null;
+
+  // 見出し: 場面が変わるとき、下からふわっと
+  const hh = document.getElementById('h0');
+  if (lastH !== s.h) { hh.innerHTML = s.h; lastH = s.h; }
+  const he = Math.min(out3(clamp((u - 0.05) / 0.3)), clamp((s.dur - u) / 0.14)); hh.style.opacity = he; hh.style.transform = `translateY(${(1 - he) * 12}px)`;
+  document.getElementById('h1').style.opacity = 0;
+  // 補足: 前の文が0.1秒で消えてから、新しい文が下からふわっと（重なって二重に見えないように）
+  let k = 0; s.subs.forEach(([a], j) => { if (u >= a) k = j; });
+  const [sa, st] = s.subs[k];
+  const prev = k > 0 ? s.subs[k - 1][1] : '';
+  const el0 = document.getElementById('s0'), el1 = document.getElementById('s1');
+  const outP = 1 - clamp((u - sa) / 0.1), inP = out3(clamp((u - sa - 0.08) / 0.22));
+  el0.innerHTML = st; el0.style.opacity = k === 0 ? out3(clamp((u - (s.id === 'hook' ? 0 : 0.15)) / 0.25)) : inP; el0.style.transform = `translateY(${(1 - (k === 0 ? 1 : inP)) * 6}px)`;
+  el1.innerHTML = prev; el1.style.opacity = k === 0 ? 0 : outP; el1.style.transform = 'none';
+  if (s.id === 'hook' && k === 0) { el0.style.opacity = 0; }
+  el0.style.opacity = Math.min(+el0.style.opacity, clamp((s.dur - u) / 0.14)); el1.style.opacity = Math.min(+el1.style.opacity, clamp((s.dur - u) / 0.14));
+
+  // 窓: 横からすっと入る / 最後は少し薄くなる
+  const inE = out3(clamp(u / 0.32)), outE = clamp((s.dur - u) / 0.14);
+  win.style.opacity = Math.min(inE, s.id === 'hook' ? 1 : outE);
+  win.style.transform = `translateX(${(1 - inE) * (s.id === 'hook' ? 0 : 60)}px)`;
+  if (s.id === 'hook') win.style.transform = `translateY(${(1 - inE) * 26}px)`;
+
+  // カメラ
+  const [fxp, fyp, z] = cam(s.cam, u);
+  const S = S0 * z;
+  const X = clamp(WX - fxp * S, 342 - 390 * S, 0), Y = clamp(WY - fyp * S, 380 - 646 * S, 0);
+  camEl.style.transform = `translate(${X}px, ${Y}px) scale(${S})`;
+
+  // 画面（本物のアプリを書き出したコマ）
+  const f = s.frame(u);
+  const src = `frames/${s.dir}/${String(f).padStart(5, '0')}.png`;
+  if (!shot.src.endsWith(src)) { loading = new Promise((res) => { shot.onload = res; shot.onerror = res; }); shot.src = src; }
+
+  // タップの丸
+  (s.taps || []).forEach(([ut], j) => { const r = document.getElementById('rip' + j); const p = clamp((u - ut) / 0.38); r.style.opacity = p > 0 && p < 1 ? 1 - p : 0; r.style.transform = `scale(${0.55 + 0.9 * out3(p)})`; });
+  // 指（なぞるところ）
+  (s.fingers || []).forEach((g, j) => {
+    const e = document.getElementById('fg' + j); const on = u >= g.u0 && u < g.u1;
+    e.style.opacity = on ? Math.min(1, (u - g.u0) / 0.08, (g.u1 - u) / 0.1) : 0;
+    const m = clamp((u - g.uMove) / Math.max(0.01, g.uEnd - g.uMove));
+    e.style.left = g.x + 'px'; e.style.top = (g.y1 + (g.y2 - g.y1) * m) + 'px';
+    e.style.transform = `scale(${u < g.uMove ? 1 - 0.12 * clamp((u - g.u0) / 0.1) : 0.88})`;
+  });
+  // 輪（見てほしい場所）
+  if (s.ring) { const r = document.getElementById('ring'); const p = clamp((u - s.ring.u) / 0.3); r.style.opacity = p; r.style.transform = `scale(${1.06 - 0.06 * out3(p)})`; r.style.boxShadow = `0 0 0 ${Math.round(5 * (0.5 + 0.5 * Math.sin(u * 6)))}px rgba(217,72,15,${0.15 * p})`; }
+  return loading;
+};
+window.render(0);
+</script>
+</body></html>
