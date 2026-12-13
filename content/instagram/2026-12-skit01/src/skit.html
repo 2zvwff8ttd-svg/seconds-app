@@ -127,48 +127,69 @@ const MSG = '今日の午後暇な人〜';
 // ひらがなのローマ字入力で押すキー（打っている感じを出すため。1文字ごとに押すキーの並び）
 const ROMA = { '今': 'ima', '日': 'hi', 'の': 'no', '午': 'go', '後': 'go', '暇': 'hima', 'な': 'na', '人': 'hito', '〜': '-', '！': '!', '行': 'i', 'く': 'ku', 'き': 'ki', 'た': 'ta', 'え': 'e', 'ち': 'ti', 'ょ': 'yo', 'う': 'u', 'ど': 'do', 'し': 'si', 'て': 'te', 'こ': 'ko', '？': '?' };
 
-// 場面（秒）
-const SCENES = [
-  { id: 'hook', from: 0, to: 2.6 },
-  { id: 'chat', from: 2.6, to: 8.2, who: 'yuki', clock: '14:02', type: MSG, typeAt: 2.9, per: 0.11, sendAt: 4.15, reads: [4.6, 4.9, 5.15, 5.4, 5.7, 5.95, 6.3, 6.7], kbDownAt: 7.2 },
-  { id: 'chat', from: 8.2, to: 13.4, who: 'haru', clock: '14:03', type: '暇！行く', typeAt: 8.6, per: 0.16, delAt: 10.9, delPer: 0.11, kbDownAt: 12.6 },
-  { id: 'chat', from: 13.4, to: 18.0, who: 'sora', clock: '14:04', type: '行きた', typeAt: 13.7, per: 0.14, delAt: 15.6, delPer: 0.12, kbDownAt: 17.2 },
-  { id: 'chat', from: 18.0, to: 24.0, who: 'mei', clock: '14:06', type: 'え行く行く！ちょうど暇してた〜どこ行く？', typeAt: 18.3, per: 0.08, delAt: 21.6, delPer: 0.04, kbDownAt: 23.2 },
-  { id: 'list', from: 24.0, to: 28.6, lines: [24.35, 25.05, 25.75, 26.45, 27.15] },
-  { id: 'all', from: 28.6, to: 30.8 },
-  { id: 'app', from: 30.8, to: 30.8 + 107 / 30, frames: 'press' },
-  { id: 'app', from: 30.8 + 107 / 30, to: 30.8 + 214 / 30, frames: 'join' },
-  { id: 'end', from: 30.8 + 214 / 30, to: 40.5 },
-];
-const DURATION = 40.5;
-// 字幕（心の声）
-const SUBS = [
-  [4.3, 6.8, 'ゆうき', '誰か1人くらい…'],
-  [6.9, 8.2, 'ゆうき', '既読8で、返信0。'],
-  [9.4, 12.4, 'はる', 'でも一番に返すの、<br>必死っぽいかな'],
-  [14.2, 17.0, 'そら', '誰か返してからにしよ'],
-  [20.0, 23.0, 'めい', '…いや、そこまで<br>仲良くないか'],
-  [31.0, 34.3, '', '誘わなくても、<span class="emoji">🔥</span>を押すだけ。', 485],
-  [34.5, 37.8, '', '暇な人から、<br>返事が来る。', 265],
-];
+// 人が打つ速さに合わせた、1打ずつの予定を作る
+// 打つ: 1文字0.17〜0.30秒（ばらつきあり）、「！」「〜」のあとは少し止まる。消す: 最初の数文字はゆっくり、そのあとは長押しで速く
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+function buildKeys(s, seed) {
+  const r = rng(seed); const chars = [...s.type]; const keys = []; let t = s.typeAt;
+  chars.forEach((ch, i) => { keys.push({ t, kind: 'type', len: i + 1, ch }); t += s.per * (0.8 + 0.4 * r()) + ('！〜、'.includes(ch) ? s.pause || 0.3 : 0); });
+  s.typedEnd = t;
+  if (s.delAfter != null) {
+    s.delAt = t + s.delAfter; let d = s.delAt;
+    for (let j = 0; j < chars.length; j++) { keys.push({ t: d, kind: 'del', len: chars.length - j - 1 }); d += j < 3 ? s.delSlow : s.delFast; }
+    s.delEnd = d;
+  }
+  s.keys = keys; return s;
+}
+const SCENES = [{ id: 'hook', from: 0, to: 2.6 }];
+const SUBS = [];
+let T = 2.6;
+{ // ゆうきが送る
+  const s = buildKeys({ id: 'chat', from: T, who: 'yuki', clock: '14:02', type: MSG, typeAt: T + 0.3, per: 0.22, pause: 0.3 }, 1);
+  s.sendAt = s.typedEnd + 0.35;
+  s.reads = Array.from({ length: 8 }, (_, i) => s.sendAt + 0.55 + i * 0.3 + (i > 5 ? (i - 5) * 0.15 : 0));
+  const last = s.reads[7];
+  s.kbDownAt = last + 0.6; s.to = last + 2.1;
+  SUBS.push([s.sendAt + 0.4, last + 0.6, 'ゆうき', '誰か1人くらい…'], [last + 0.7, s.to, 'ゆうき', '既読8で、返信0。']);
+  SCENES.push(s); T = s.to;
+}
+for (const [who, clock, text, per, pause, delSlow, delFast, sub, seed] of [
+  ['haru', '14:03', '暇！行く', 0.3, 0.5, 0.2, 0.2, 'でも一番に返すの、<br>必死っぽいかな', 2],
+  ['sora', '14:04', '行きた', 0.28, 0.3, 0.22, 0.22, '誰か返してからにしよ', 3],
+  ['mei', '14:06', 'え行く行く！ちょうど暇してた〜', 0.17, 0.3, 0.18, 0.07, '…いや、そこまで<br>仲良くないか', 4],
+]) {
+  const s = buildKeys({ id: 'chat', from: T, who, clock, type: text, typeAt: T + 0.35, per, pause, delAfter: 1.3, delSlow, delFast }, seed);
+  s.kbDownAt = s.delEnd + 0.45; s.to = s.kbDownAt + 0.6;
+  SUBS.push([s.typedEnd + 0.1, s.delEnd + 0.45, N[who], sub]);
+  SCENES.push(s); T = s.to;
+}
+{ const s = { id: 'list', from: T, to: T + 4.6, lines: [0, 1, 2, 3, 4].map((i) => T + 0.35 + i * 0.7) }; SCENES.push(s); T = s.to; }
+SCENES.push({ id: 'all', from: T, to: T + 2.2 }); T += 2.2;
+const PRESS = T; SCENES.push({ id: 'app', from: T, to: T + 107 / 30, frames: 'press' }); T += 107 / 30;
+const JOIN = T; SCENES.push({ id: 'app', from: T, to: T + 107 / 30, frames: 'join' }); T += 107 / 30;
+SCENES.push({ id: 'end', from: T, to: T + 2.6 }); T += 2.6;
+SUBS.push([PRESS + 0.2, JOIN - 0.1, '', '誘わなくても、<span class="emoji">🔥</span>を押すだけ。', 485], [JOIN + 0.15, JOIN + 107 / 30 - 0.1, '', '暇な人から、<br>返事が来る。', 265]);
+const DURATION = Math.round(T * 10) / 10;
+// 効果音のための出来事の一覧（sfx.py が読む）
+window.EVENTS = {
+  duration: DURATION,
+  hook: 1.0,
+  type: SCENES.filter((s) => s.keys).flatMap((s) => s.keys.filter((k) => k.kind === 'type').map((k) => k.t)),
+  del: SCENES.filter((s) => s.keys).flatMap((s) => s.keys.filter((k) => k.kind === 'del').map((k) => k.t)),
+  send: [SCENES[1].sendAt], reads: SCENES[1].reads,
+  lines: SCENES.find((s) => s.id === 'list').lines, all: SCENES.find((s) => s.id === 'all').from,
+  press: PRESS + 0.8, lit: PRESS + 0.95, joinTap: JOIN + 1.0, joinDing: JOIN + 1.15,
+};
 
 const show = (id) => document.querySelectorAll('.layer').forEach((l) => { l.style.display = l.id === id ? 'block' : 'none'; });
 const clamp = (x) => Math.max(0, Math.min(1, x));
 
 function typedAt(s, t) {
-  if (!s.type || t < s.typeAt) return { text: '', key: null };
-  const n = [...s.type].length; const chars = [...s.type];
-  let k = Math.min(n, Math.floor((t - s.typeAt) / s.per) + 1);
-  let key = null;
-  const sinceType = t - s.typeAt - (k - 1) * s.per;
-  if (k <= n && sinceType < 0.08 && t < s.typeAt + n * s.per) { const r = ROMA[chars[k - 1]] || 'a'; key = r[0]; }
-  let text = chars.slice(0, k).join('');
-  if (s.delAt && t >= s.delAt) {
-    const d = Math.floor((t - s.delAt) / s.delPer) + 1;
-    text = chars.slice(0, Math.max(0, n - d)).join('');
-    const since = (t - s.delAt) % s.delPer;
-    key = n - d >= 0 && since < 0.06 ? 'del' : null;
-  }
+  if (!s.keys) return { text: '', key: null };
+  const chars = [...s.type];
+  let len = 0, key = null;
+  for (const k of s.keys) { if (k.t <= t) { len = k.len; if (t - k.t < 0.07) key = k.kind === 'del' ? 'del' : ((ROMA[k.ch] || 'a')[0]); } }
+  let text = chars.slice(0, len).join('');
   if (s.sendAt && t >= s.sendAt) { text = ''; key = null; }
   return { text, key };
 }
@@ -233,7 +254,7 @@ window.render = (t) => {
   el.style.top = (sub && sub[4] ? sub[4] : 205) + 'px';
   // 押したところ（画面収録の「タッチを表示」のような丸）
   const tap = document.getElementById('tap');
-  const TAPS = [[30.8 + 0.78, 30.8 + 1.05, 195, 276], [30.8 + 107 / 30 + 0.98, 30.8 + 107 / 30 + 1.22, 299, 506]];
+  const TAPS = [[PRESS + 0.78, PRESS + 1.05, 195, 276], [JOIN + 0.98, JOIN + 1.22, 299, 506]];
   const tp = TAPS.find(([a, b]) => t >= a && t < b);
   tap.style.display = tp ? 'block' : 'none';
   if (tp) { tap.style.left = tp[2] + 'px'; tap.style.top = tp[3] + 'px'; }
