@@ -56,7 +56,15 @@
   .comp { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
   .sug span { padding: 4px 10px; border-radius: 6px; }
   .sug span.tap { background: #AEB2BA; }
-  .who { position: absolute; top: 104px; left: 50%; transform: translateX(-50%); z-index: 6; font-size: 12px; font-weight: 700; color: #fff; background: rgba(26,26,26,0.72); border-radius: 12px; padding: 3px 12px; white-space: nowrap; }
+  .who { position: absolute; top: 103px; left: 50%; transform: translateX(-50%); z-index: 6; font-size: 13px; font-weight: 700; color: #fff; border-radius: 14px; padding: 3px 12px 3px 4px; white-space: nowrap; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .who i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  /* ラベルの後ろの帯（古いメッセージがラベルの下に重ならないように、トークの背景色で隠す） */
+  #whoband { position: absolute; top: 97px; left: 0; right: 0; height: 40px; z-index: 5; }
+  /* 人が切り替わるときの名前カード */
+  #pcard { position: absolute; inset: 0; z-index: 12; display: none; background: rgba(20,20,26,0.45); }
+  #pcard .c { position: absolute; left: 50%; top: 300px; transform: translate(-50%, -50%); background: #fff; border-radius: 22px; padding: 18px 28px; display: flex; align-items: center; gap: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); white-space: nowrap; }
+  #pcard .a { width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  #pcard .n { font-size: 24px; font-weight: 700; }
   /* 紙のカード（デザインの決まりと同じ） */
   .paper { background: #F7F5F0; }
   .card { position: absolute; left: 36px; right: 36px; top: 310px; transform: translateY(-50%); }
@@ -99,7 +107,7 @@
   <div class="status"><span class="clock">14:02</span><span class="r" id="icons"></span></div>
   <div class="head"><span class="back">‹</span><div class="title">サークル同期<small>(9)</small></div></div>
   <div id="log"></div>
-  <div class="who" id="who"></div>
+  <div id="whoband"></div><div class="who" id="who"></div>
   <div id="bottom">
     <div class="input"><span class="plus">＋</span><div class="field" id="field"></div><span class="send" id="send"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
     <div class="kb"><div class="sug" id="sug"></div><div id="keys"></div></div>
@@ -135,6 +143,7 @@
   <div class="handle">マジ暇｜@majihima.app</div>
 </div>
 <div id="hook"><div class="h1">既読8、<br>返信0。</div><div class="h2">でも実は、<br>全員<span class="hot">暇</span>だった。</div></div>
+<div id="pcard"><div class="c"><div class="a" id="pca"></div><div class="n" id="pcn"></div></div></div>
 <div id="sub"></div>
 <div id="tap"></div>
 
@@ -194,7 +203,7 @@ const SCENES = [{ id: 'hook', from: 0, to: 2.6 }];
 const SUBS = [];
 let T = 2.6;
 { // ゆうきが送る
-  const s = buildKeys({ id: 'chat', from: T, who: 'yuki', clock: '14:02', typeAt: T + 0.3, per: 0.17, pause: 0.3, segs: [['きょうの', '今日の', ['今日の', 'きょうの', '今日']], ['ごご', '午後', ['午後', 'ごご', '午後から']], ['ひまなひと', '暇な人', ['暇な人', '暇な', 'ひまなひと']], ['〜', '', null]] }, 1);
+  const s = buildKeys({ id: 'chat', from: T, who: 'yuki', clock: '14:02', typeAt: T + 0.95, per: 0.17, pause: 0.3, segs: [['きょうの', '今日の', ['今日の', 'きょうの', '今日']], ['ごご', '午後', ['午後', 'ごご', '午後から']], ['ひまなひと', '暇な人', ['暇な人', '暇な', 'ひまなひと']], ['〜', '', null]] }, 1);
   s.sendAt = s.typedEnd + 0.35;
   s.reads = Array.from({ length: 8 }, (_, i) => s.sendAt + 0.5 + i * 0.25 + (i > 5 ? (i - 5) * 0.15 : 0));
   const last = s.reads[7];
@@ -208,18 +217,18 @@ for (const [who, clock, segs, per, pause, delSlow, delFast, sub, seed] of [
   ['sora', '14:04', [['いきた', '', ['行きたい', '行きた', 'いきた']]], 0.26, 0.3, 0.22, 0.22, '誰か返してからにしよ', 3],
   ['mei', '14:06', [['え', 'え', ['え', 'ええ', 'えー']], ['いくいく', '行く行く', ['行く行く', '行く', 'いくいく']], ['！', '', null], ['ひましてた', '暇してた', ['暇してた', '暇', 'ひましてた']], ['〜', '', null]], 0.15, 0.3, 0.18, 0.07, '…いや、そこまで<br>仲良くないか', 4],
 ]) {
-  const s = buildKeys({ id: 'chat', from: T, who, clock, segs, typeAt: T + 0.35, per, pause, delAfter: 1.0, delSlow, delFast }, seed);
+  const s = buildKeys({ id: 'chat', from: T, who, clock, segs, typeAt: T + 0.95, per, pause, delAfter: 1.0, delSlow, delFast }, seed);
   s.kbDownAt = s.delEnd + 0.45; s.to = s.kbDownAt + 0.6;
   SUBS.push([s.typedEnd + 0.1, s.delEnd + 0.45, N[who], sub]);
   SCENES.push(s); T = s.to;
 }
 { const s = { id: 'list', from: T, to: T + 3.7, lines: [0, 1, 2, 3, 4].map((i) => T + 0.3 + i * 0.55) }; SCENES.push(s); T = s.to; }
-SCENES.push({ id: 'all', from: T, to: T + 1.8 }); T += 1.8;
+SCENES.push({ id: 'all', from: T, to: T + 1.6 }); T += 1.6;
 const PRESS = T; SCENES.push({ id: 'app', from: T, to: T + 107 / 30, frames: 'press' }); T += 107 / 30;
 // 友達（はる）のスマホに通知が届く → 開いて「行ける！」→「チャット」→ ゆうきからメッセージ
 const LOCK = T; SCENES.push({ id: 'lock', from: T, to: T + 2.5 }); T += 2.5;
 const JOIN = T; const JC = 218; SCENES.push({ id: 'app', from: T, to: T + JC / 30, frames: 'joinchat', n: JC }); T += JC / 30;
-SCENES.push({ id: 'end', from: T, to: T + 2.2 }); T += 2.2;
+SCENES.push({ id: 'end', from: T, to: T + 2.1 }); T += 2.1;
 SUBS.push(
   [PRESS + 0.2, LOCK, '', '誘わなくても、<span class="emoji">🔥</span>を押すだけ。', 485],
   [LOCK + 0.5, JOIN, '', '暇な友達に、通知が届く。', 485],
@@ -280,15 +289,19 @@ function renderChat(s, t) {
   document.getElementById('bottom').style.transform = `translateY(${252 * e}px)`;
   document.querySelectorAll('.k').forEach((k) => k.classList.toggle('press', key !== null && k.dataset.k === key));
   const bottomTop = 693 - 306 + 252 * e;
-  log.style.top = (s.anchorBottom ? s.anchorBottom - log.scrollHeight : Math.min(105, bottomTop - 10 - log.scrollHeight)) + 'px';
+  log.style.top = (s.anchorBottom ? s.anchorBottom - log.scrollHeight : Math.min(134, bottomTop - 10 - log.scrollHeight)) + 'px';
   // 冒頭だけ: 「既読8」をオレンジの枠で囲んで、証拠として目に入るようにする
   const metas = log.querySelectorAll('.m.me .meta');
   metas.forEach((m) => { m.style.outline = ''; });
   if (s.markRead && metas.length) { const m = metas[metas.length - 1]; m.style.outline = '2px solid #D9480F'; m.style.outlineOffset = '3px'; m.style.borderRadius = '4px'; m.style.color = '#D9480F'; m.style.fontWeight = '700'; }
   document.querySelector('#chat .clock').textContent = s.clock;
   const who = document.getElementById('who');
-  who.style.display = v === 'yuki' ? 'none' : 'block';
-  who.textContent = `${N[v]}の画面`;
+  who.style.display = 'flex'; who.style.background = C[v];
+  who.innerHTML = `<i>${N[v][0]}</i>${N[v]}のスマホ`;
+  // 人ごとにトークの背景を少し変える（自分のスマホの見た目は人それぞれ）
+  const BG = { yuki: '#EEF0F3', haru: '#E8F3EE', sora: '#ECEDF8', mei: '#F7ECF1' };
+  document.getElementById('chat').style.background = BG[v];
+  document.getElementById('whoband').style.background = `linear-gradient(${BG[v]} 75%, ${BG[v]}00)`;
 }
 
 let loading = null;
@@ -301,7 +314,13 @@ window.render = (t) => {
     // 冒頭: 結末（既読8・返信0）を見せた画面の上に、大きい文字
     show('chat'); renderChat({ who: 'yuki', clock: '14:15', kbDownAt: -1, anchorBottom: 530, markRead: true }, t);
     document.querySelector('#hook .h2').style.opacity = clamp((t - 1.0) / 0.25);
-  } else if (s.id === 'chat') { show('chat'); renderChat(s, t); }
+  } else if (s.id === 'chat') {
+    show('chat'); renderChat(s, t);
+    // 別のスマホに切り替わる: 横からすっと入ってくる（0.3秒）
+    const sl = clamp((t - s.from) / 0.3); const e = 1 - Math.pow(1 - sl, 3);
+    document.getElementById('chat').style.transform = `translateX(${(1 - e) * 60}px)`;
+    document.getElementById('chat').style.opacity = 0.3 + 0.7 * e;
+  }
   else if (s.id === 'lock') { show('lock'); const n = document.getElementById('notif'); const p = clamp((t - LOCK - 0.35) / 0.35); const e = 1 - Math.pow(1 - p, 3); n.style.opacity = p; n.style.transform = `translateY(${-40 * (1 - e)}px) scale(${t >= LOCK + 1.62 && t < LOCK + 1.9 ? 0.97 : 1})`; }
   else if (s.id === 'list') { show('list'); s.lines.forEach((a, i) => { document.getElementById('li' + i).style.opacity = clamp((t - a) / 0.2); }); }
   else if (s.id === 'app') {
@@ -310,6 +329,16 @@ window.render = (t) => {
     if (!img.src.endsWith(src)) { loading = new Promise((res) => { img.onload = res; img.onerror = res; }); img.src = src; }
   }
   else show(s.id);
+  // 名前カード（その人の画面になった最初の0.75秒）
+  const pc = document.getElementById('pcard');
+  const pcs = s.id === 'chat' && t - s.from < 0.8 ? s : null;
+  pc.style.display = pcs ? 'block' : 'none';
+  if (pcs) {
+    const a = t - s.from; pc.style.opacity = a < 0.12 ? a / 0.12 : a > 0.62 ? Math.max(0, (0.8 - a) / 0.18) : 1;
+    document.getElementById('pca').style.background = C[s.who]; document.getElementById('pca').textContent = N[s.who][0];
+    document.getElementById('pcn').textContent = `${N[s.who]}のスマホ`;
+  }
+  if (s.id !== 'chat') document.getElementById('chat').style.transform = 'none';
   const sub = SUBS.find(([a, b]) => t >= a && t < b);
   const el = document.getElementById('sub');
   el.innerHTML = sub ? `<div class="box">${sub[2] ? `<div class="by">${sub[2]}の心の声</div>` : ''}<div class="tx">${sub[3]}</div></div>` : '';
