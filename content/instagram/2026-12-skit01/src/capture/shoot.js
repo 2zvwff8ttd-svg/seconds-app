@@ -44,9 +44,9 @@ const T0 = new Date('2026-12-16T14:15:00+09:00');
     set_instant_availability: (a) => { mock.db.instant_availability = mock.db.instant_availability.filter((x) => x.user_id !== mock.ME); const row = { user_id: mock.ME, duration: a.d, visibility: a.v, note: a.n ?? null, expires_at: new Date(globalThis.__NOW__ + 3600e3).toISOString(), created_at: new Date(globalThis.__NOW__).toISOString() }; mock.db.instant_availability.push(row); return row; },
     join_instant: (a) => { mock.db.play_invites.push({ id: 'pi1', from_user_id: a.target, to_user_id: mock.ME, week_start: '2026-12-14', day_of_week: 3, start_time: '14:00:00', end_time: '15:30:00', message: 'カフェ', status: 'accepted', instant_join: true, accepted_at: new Date(globalThis.__NOW__).toISOString(), created_at: new Date(globalThis.__NOW__).toISOString(), reminded_at: null }); return 'ok'; },
   };
-  if (process.env.AS === 'haru') mock.db.instant_availability.push({ user_id: mock.YUKI, duration: '1h', visibility: 'friends', note: 'カフェ', expires_at: new Date(T0.getTime() + 3540e3).toISOString(), created_at: T0.toISOString() });
+  if (process.env.AS && process.env.AS !== 'yuki') mock.db.instant_availability.push({ user_id: mock.YUKI, duration: '1h', visibility: 'friends', note: process.env.NOTE || 'カフェ', expires_at: new Date(T0.getTime() + 3540e3).toISOString(), created_at: T0.toISOString() });
   // 人が作った設定（前回の設定）: ひとこと「カフェ」
-  if (process.env.AS !== 'haru') await p.addInitScript(([id]) => localStorage.setItem('majihima.instantSettings.' + id, JSON.stringify({ duration: '1h', visibility: 'friends', note: 'カフェ' })), [mock.ME]);
+  if (!process.env.AS || process.env.AS === 'yuki') await p.addInitScript(([id, note]) => localStorage.setItem('majihima.instantSettings.' + id, JSON.stringify({ duration: '1h', visibility: 'friends', note })), [mock.ME, process.env.NOTE || 'カフェ']);
   await p.goto('http://app.local/');
   // 読み込みが終わるまで、時計を少しずつ進める
   for (let i = 0; i < 40; i++) { await p.clock.runFor(100); await p.waitForTimeout(30); }

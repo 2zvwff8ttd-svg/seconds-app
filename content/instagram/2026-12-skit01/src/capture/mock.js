@@ -1,7 +1,7 @@
 // 本物のアプリ（web版）を、作り物のサーバーで動かすための最小のデータ
 const YUKI = '00000000-0000-0000-0000-0000000000a1';
 const F1 = '00000000-0000-0000-0000-0000000000b1', F2 = '00000000-0000-0000-0000-0000000000b2', F3 = '00000000-0000-0000-0000-0000000000b3';
-const ME = process.env.AS === 'haru' ? F1 : YUKI;
+const ME = { yuki: YUKI, haru: F1, sora: F2, mei: F3 }[process.env.AS || 'yuki'] || YUKI;
 const OTHERS = [YUKI, F1, F2, F3].filter((x) => x !== ME);
 const now = () => new Date(globalThis.__NOW__ || Date.now());
 const user = (id, username, display_name) => ({ id, username, display_name, avatar_url: null, push_enabled: true, created_at: '2026-04-01T00:00:00Z' });
