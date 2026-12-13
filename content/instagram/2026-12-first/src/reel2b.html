@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/700.css">
+<style>
+  /*
+   * 決まり（カルーセルと同じ見た目の決まりで、アカウント全体をそろえる）
+   * - 紙の色 #F7F5F0・文字 #1A1A1A・オレンジ #D9480F（アプリで今暇になったときの色）は「今暇」の2文字だけ
+   * - リールは下（キャプション）と右（いいね等のボタン）がインスタの表示で隠れる。文字は x100〜920・y220〜1500 の中に置く
+   * - 文字のかたまりの中心は y=860（隠れない範囲のまん中）。左揃えで左端は x=100
+   * - 動きは「ふっと出る」だけ（0.25秒のフェード）。跳ねる・揺れる動きは広告っぽくなるので使わない
+   * - 出るタイミングは読む速さに合わせる（1秒に約9文字）。最後の行は、前の行を読み終わってから
+   * - 動画の中に「送って」「ダウンロード」は書かない（キャプションに書く）。見る人に、ただの“あるある”として受け取ってもらう
+   */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1080px; height: 1920px; overflow: hidden; background: #F7F5F0; color: #1A1A1A;
+         font-family: 'Noto Sans JP', sans-serif; font-feature-settings: 'palt' 1; letter-spacing: 0.02em; -webkit-font-smoothing: antialiased; }
+  #block { position: absolute; left: 100px; width: 820px; top: 860px; transform: translateY(-50%); }
+  .a { font-size: 88px; font-weight: 700; line-height: 1.45; opacity: 0; }
+  .b { font-size: 150px; font-weight: 700; line-height: 1.3; margin-top: 40px; opacity: 0; }
+  .hot { color: #D9480F; }
+</style></head>
+<body>
+  <div id="block">
+    <div class="a" id="l1">無言でこれを</div>
+    <div class="a" id="l2">送ってくる友達は、</div>
+    <div class="b" id="l3"><span class="hot">今暇</span>です。</div>
+  </div>
+<script>
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const fade = (id, t, a) => { document.getElementById(id).style.opacity = clamp((t - a) / 0.25); };
+  window.render = (t) => { fade('l1', t, 0.15); fade('l2', t, 0.85); fade('l3', t, 2.0); };
+  window.render(0);
+</script>
+</body></html>

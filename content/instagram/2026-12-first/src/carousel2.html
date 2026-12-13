@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/700.css">
+<style>
+  /*
+   * 決まり（理由つき）
+   * - 背景 #F7F5F0: 真っ白は画面っぽく広告に見えるので、少し黄みのある紙の色。フィードで目が休まる
+   * - 文字 #1A1A1A: 真っ黒より少し柔らかい。本文はこの1色だけ
+   * - オレンジ #D9480F: アプリで「今暇」になったときの色と同じ。1枚に1か所だけ、その投稿で一番言いたい言葉に使う
+   * - 書体は1つ（Noto Sans JP）。太さは2つだけ（見出し700・補足500）
+   * - palt: 句読点やカッコの余白を詰める（日本語の組版で、字間が空いて見えるのを防ぐ）
+   * - 左揃え・左右の余白100px: 中央揃えは句読点で左右がずれて見えるため。全部の文字を同じ縦の線にそろえる
+   * - 文字のかたまりは、縦の真ん中より少し上（光学的中心）に置く。人の目は、真ん中をやや下に感じるため
+   * - グラデーション・光・キラキラ・ページ番号・ロゴは使わない（広告っぽさ、作り物っぽさの元）
+   */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --paper: #F7F5F0; --ink: #1A1A1A; --sub: #75716A; --hot: #D9480F; --m: 100px; }
+  body { width: 1080px; height: 100vh; overflow: hidden; background: var(--paper); color: var(--ink);
+         font-family: 'Noto Sans JP', sans-serif; font-feature-settings: 'palt' 1; letter-spacing: 0.02em; -webkit-font-smoothing: antialiased; }
+  .emoji { font-family: 'Noto Color Emoji', sans-serif; font-feature-settings: normal; }
+  .slide { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center;
+           padding: 0 var(--m) calc(108px + (100vh - 1350px) * 0.1614) var(--m); }  /* 4:5 では中心 y=621、縦長(リール)では y=860（隠れない範囲のまん中）*/
+  .h { font-size: 84px; font-weight: 700; line-height: 1.45; }
+  .h.l { font-size: 100px; line-height: 1.4; }
+  .s { font-size: 46px; font-weight: 500; line-height: 1.6; color: var(--sub); }
+  .s + .h, .h + .s { margin-top: 36px; }
+  .hot { color: var(--hot); }
+  .src { position: absolute; left: var(--m); right: var(--m); bottom: calc(80px + (100vh - 1350px) * 0.6); font-size: 26px; font-weight: 500; line-height: 1.5; color: #9A968F; }
+  .bars { margin-top: 64px; display: grid; grid-template-columns: auto 1fr; column-gap: 32px; row-gap: 40px; align-items: center; }
+  .bars .lab { font-size: 40px; font-weight: 500; color: var(--sub); }
+  .bars .row { display: flex; align-items: center; gap: 24px; }
+  .bars .bar { height: 72px; border-radius: 8px; background: #D8D4CC; }
+  .bars .bar.now { background: var(--hot); }
+  .bars .num { font-size: 56px; font-weight: 700; }
+  .bars .num.now { color: var(--hot); }
+  .handle { position: absolute; left: var(--m); bottom: calc(80px + (100vh - 1350px) * 0.6); font-size: 30px; font-weight: 500; color: var(--sub); }
+</style></head>
+<body>
+
+<!-- 1: 結論は言わない。「らしい」で、本当か確かめたくなる -->
+<section class="slide">
+  <div class="h l">若者が、<br>人と会って<br>遊ぶ時間。<br>20年で<span class="hot">4割</span>も<br>減ってるらしい</div>
+</section>
+
+<!-- 2: 答えを出さず、問いだけ。自分の友達の顔が浮かぶように「あの友達」 -->
+<section class="slide">
+  <div class="s">じゃあ、</div>
+  <div class="h l">あの友達と、<br><span class="hot">あと何回</span>会える？</div>
+</section>
+
+<!-- 3: 数字の根拠。棒の長さは 60:35 を正確に（540px:315px、1分=9px） -->
+<section class="slide">
+  <div class="s">15〜24歳が人と会って過ごす時間<br>（1日あたり）</div>
+  <div class="bars">
+    <span class="lab">20年前</span><div class="row"><div class="bar" style="width:540px"></div><span class="num">60分</span></div>
+    <span class="lab">いま</span><div class="row"><div class="bar now" style="width:315px"></div><span class="num now">35分</span></div>
+  </div>
+  <div class="src">出典：Axios（2026年7月）／アメリカの生活時間調査（ATUS）</div>
+</section>
+
+<!-- 4: 自分の生活の単位（授業のコマ）に置き換える -->
+<section class="slide">
+  <div class="s">1日35分って、</div>
+  <div class="h l">1週間で<br><span class="hot">約4時間</span>。</div>
+  <div class="s">授業3コマぶんもない。</div>
+</section>
+
+<!-- 5: 年齢の話。大学生は「いちばん多い時期の終わり」にいる -->
+<section class="slide">
+  <div class="s">しかも、友達と過ごす時間は</div>
+  <div class="h">10代が<br>いちばん多くて、<br><span class="hot">20代から</span>減っていく。</div>
+  <div class="src">出典：Our World in Data（アメリカの生活時間調査）</div>
+</section>
+
+<!-- 6: 理由。責めない言い方にする -->
+<section class="slide">
+  <div class="s">減るのは、<br>仲が悪くなったからじゃない。</div>
+  <div class="h">「今暇？」って<br>聞くきっかけが、<br><span class="hot">なくなるだけ。</span></div>
+</section>
+
+<!-- 7: いちばん言いたいこと。オレンジは使わず、黒だけで静かに -->
+<section class="slide">
+  <div class="h l">会える回数は、<br>誘った回数で<br>決まる。</div>
+</section>
+
+<!-- 8: アプリは最後に一言だけ。🔥はアプリのボタンと同じ記号 -->
+<section class="slide">
+  <div class="h">暇なとき<br><span class="emoji">🔥</span>を押すだけで、<br>友達に<span class="hot">「今暇」</span>が届く<br>アプリを作りました。</div>
+  <div class="s">会いたい人に、このまま送って。</div>
+  <div class="handle">マジ暇｜@majihima.app</div>
+</section>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  window.render = (i) => slides.forEach((s, k) => { s.style.display = k === Math.round(i) ? 'flex' : 'none'; });
+  window.render(0);
+</script>
+</body></html>
