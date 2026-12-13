@@ -45,11 +45,17 @@
   .send.on { background: #3E7BF5; }
   .kb { background: #D3D6DC; height: 252px; padding: 0 3px; }
   .sug { height: 38px; display: flex; align-items: center; justify-content: space-around; font-size: 15px; border-bottom: 0.5px solid rgba(0,0,0,0.08); margin: 0 -3px 8px; }
-  .row { display: flex; justify-content: center; gap: 6px; margin-bottom: 11px; }
-  .k { width: 32px; height: 42px; border-radius: 5px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 19px; }
-  .k.g { background: #AEB2BA; font-size: 14px; } .k.w { width: 44px; } .k.sp { width: 182px; font-size: 14px; } .k.rt { width: 88px; font-size: 14px; }
-  .k.press { background: #AEB2BA; transform: scale(1.12); }
+  /* 日本語のフリック入力（10キー）。左右は灰色の機能キー、まん中の3列がかな */
+  #keys { display: grid; grid-template-columns: 58px 1fr 1fr 1fr 58px; grid-template-rows: repeat(4, 46px); gap: 6px; padding: 0 3px; }
+  .k { border-radius: 6px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 500; color: #1A1A1A; }
+  .k.g { background: #AEB2BA; font-size: 13px; font-weight: 500; }
+  .k.tall { grid-row: span 2; }
+  .k.small-k { font-size: 15px; }
+  .k.press { background: #AEB2BA; }
   .k.g.press { background: #fff; }
+  .comp { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .sug span { padding: 4px 10px; border-radius: 6px; }
+  .sug span.tap { background: #AEB2BA; }
   .who { position: absolute; top: 104px; left: 50%; transform: translateX(-50%); z-index: 6; font-size: 12px; font-weight: 700; color: #fff; background: rgba(26,26,26,0.72); border-radius: 12px; padding: 3px 12px; white-space: nowrap; }
   /* 紙のカード（デザインの決まりと同じ） */
   .paper { background: #F7F5F0; }
@@ -84,7 +90,7 @@
   <div class="who" id="who"></div>
   <div id="bottom">
     <div class="input"><span class="plus">＋</span><div class="field" id="field"></div><span class="send" id="send"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-    <div class="kb"><div class="sug"><span>今日</span><span>暇</span><span>行く</span></div><div id="keys"></div></div>
+    <div class="kb"><div class="sug" id="sug"></div><div id="keys"></div></div>
   </div>
 </div>
 <div id="list" class="layer paper">
@@ -114,38 +120,58 @@
 const ICONS = `<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1A1A1A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1A1A1A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1A1A1A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1A1A1A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0z M3.5 6.9a6.4 6.4 0 0 1 9 0l-1.5 1.5a4.3 4.3 0 0 0-6 0z M1.3 4.7a9.5 9.5 0 0 1 13.4 0L13.2 6.2a7.4 7.4 0 0 0-10.4 0z" fill="#1A1A1A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" fill="none" stroke="#1A1A1A" opacity="0.4"/><rect x="2" y="2" width="15" height="9" rx="2" fill="#1A1A1A"/><rect x="24" y="4.5" width="2" height="4" rx="1" fill="#1A1A1A" opacity="0.4"/></svg>`;
 document.getElementById('icons').innerHTML = ICONS;
 document.querySelector('.icons2').innerHTML = ICONS;
-const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-document.getElementById('keys').innerHTML =
-  `<div class="row">${[...ROWS[0]].map((c) => `<span class="k" data-k="${c}">${c}</span>`).join('')}</div>` +
-  `<div class="row">${[...ROWS[1]].map((c) => `<span class="k" data-k="${c}">${c}</span>`).join('')}</div>` +
-  `<div class="row"><span class="k g w">⇧</span>${[...ROWS[2]].map((c) => `<span class="k" data-k="${c}">${c}</span>`).join('')}<span class="k g w" data-k="del">⌫</span></div>` +
-  `<div class="row"><span class="k g w">123</span><span class="k g w">あ</span><span class="k sp">空白</span><span class="k g rt">改行</span></div>`;
+document.getElementById('keys').innerHTML = [
+  ['→', 'g'], ['あ', 'a'], ['か', 'ka'], ['さ', 'sa'], ['⌫', 'g del'],
+  ['↺', 'g'], ['た', 'ta'], ['な', 'na'], ['は', 'ha'], ['空白', 'g space'],
+  ['ABC', 'g'], ['ま', 'ma'], ['や', 'ya'], ['ら', 'ra'], ['改行', 'g tall enter'],
+  ['☺', 'g'], ['小ﾞﾟ', 'small small-k'], ['わ', 'wa'], ['、。?!', 'punc small-k'],
+].map(([l, c]) => `<span class="k ${c}" data-k="${c.split(' ').filter((x) => !['g', 'tall', 'small-k'].includes(x))[0] || ''}">${l}</span>`).join('');
 
 const C = { yuki: '#F59E0B', haru: '#10B981', sora: '#6366F1', mei: '#EC4899', riku: '#0EA5E9', kana: '#F43F5E' };
 const N = { yuki: 'ゆうき', haru: 'はる', sora: 'そら', mei: 'めい', riku: 'りく', kana: 'かな' };
 const MSG = '今日の午後暇な人〜';
-// ひらがなのローマ字入力で押すキー（打っている感じを出すため。1文字ごとに押すキーの並び）
-const ROMA = { '今': 'ima', '日': 'hi', 'の': 'no', '午': 'go', '後': 'go', '暇': 'hima', 'な': 'na', '人': 'hito', '〜': '-', '！': '!', '行': 'i', 'く': 'ku', 'き': 'ki', 'た': 'ta', 'え': 'e', 'ち': 'ti', 'ょ': 'yo', 'う': 'u', 'ど': 'do', 'し': 'si', 'て': 'te', 'こ': 'ko', '？': '?' };
+// フリック入力で、かなが入っているキー（行）
+const ROW = { a: 'あいうえおぁぃぅぇぉ', ka: 'かきくけこがぎぐげご', sa: 'さしすせそざじずぜぞ', ta: 'たちつてとだぢづでどっ', na: 'なにぬねの', ha: 'はひふへほばびぶべぼぱぴぷぺぽ', ma: 'まみむめも', ya: 'やゆよゃゅょ', ra: 'らりるれろ', wa: 'わをんー〜', punc: '、。？！' };
+const keyOf = (ch) => Object.keys(ROW).find((k) => ROW[k].includes(ch)) || 'a';
+const NEEDS_SMALL = 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉゃゅょっ'; // 濁点・小さい字は「小ﾞﾟ」も押す
 
 // 人が打つ速さに合わせた、1打ずつの予定を作る
-// 打つ: 1文字0.17〜0.30秒（ばらつきあり）、「！」「〜」のあとは少し止まる。消す: 最初の数文字はゆっくり、そのあとは長押しで速く
+// かなを1文字ずつ打ち（1打0.8〜1.2倍のばらつき）、打ち終わったら候補を見て少し止まってからタップで漢字にする
+// 「！」「〜」のあとは止まる。消すのは最初の数文字ゆっくり、あとは長押しで速く
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 function buildKeys(s, seed) {
-  const r = rng(seed); const chars = [...s.type]; const keys = []; let t = s.typeAt;
-  chars.forEach((ch, i) => { keys.push({ t, kind: 'type', len: i + 1, ch }); t += s.per * (0.8 + 0.4 * r()) + ('！〜、'.includes(ch) ? s.pause || 0.3 : 0); });
+  const r = rng(seed); const ev = []; let t = s.typeAt; let committed = '', composing = '', cands = null;
+  const push = (kind, key) => ev.push({ t, kind, key, committed, composing, cands });
+  for (const [kana, kanji, cs] of s.segs) {
+    if (!cs) { // 記号: そのまま入る
+      for (const ch of kana) { committed += ch; push('type', keyOf(ch)); t += s.per * (0.8 + 0.4 * r()) + ('！〜'.includes(ch) ? s.pause : 0); }
+      continue;
+    }
+    cands = cs;
+    for (const ch of kana) {
+      composing += ch; push('type', keyOf(ch)); t += 0.11;
+      if (NEEDS_SMALL.includes(ch)) { push('type', 'small'); t += 0.1; }
+      t += s.per * (0.8 + 0.4 * r()) - 0.11;
+    }
+    if (kanji) { t += s.per * 0.9; committed += kanji; composing = ''; push('type', 'cand0'); cands = null; t += s.per * 0.8; }
+  }
   s.typedEnd = t;
   if (s.delAfter != null) {
-    s.delAt = t + s.delAfter; let d = s.delAt;
-    for (let j = 0; j < chars.length; j++) { keys.push({ t: d, kind: 'del', len: chars.length - j - 1 }); d += j < 3 ? s.delSlow : s.delFast; }
-    s.delEnd = d;
+    t += s.delAfter; s.delAt = t; let j = 0;
+    while (committed.length || composing.length) {
+      if (composing.length) composing = [...composing].slice(0, -1).join(''); else committed = [...committed].slice(0, -1).join('');
+      if (!composing) cands = null;
+      push('del', 'del'); t += j++ < 3 ? s.delSlow : s.delFast;
+    }
+    s.delEnd = t;
   }
-  s.keys = keys; return s;
+  s.keys = ev; return s;
 }
 const SCENES = [{ id: 'hook', from: 0, to: 2.6 }];
 const SUBS = [];
 let T = 2.6;
 { // ゆうきが送る
-  const s = buildKeys({ id: 'chat', from: T, who: 'yuki', clock: '14:02', type: MSG, typeAt: T + 0.3, per: 0.22, pause: 0.3 }, 1);
+  const s = buildKeys({ id: 'chat', from: T, who: 'yuki', clock: '14:02', typeAt: T + 0.3, per: 0.17, pause: 0.3, segs: [['きょうの', '今日の', ['今日の', 'きょうの', '今日']], ['ごご', '午後', ['午後', 'ごご', '午後から']], ['ひまなひと', '暇な人', ['暇な人', '暇な', 'ひまなひと']], ['〜', '', null]] }, 1);
   s.sendAt = s.typedEnd + 0.35;
   s.reads = Array.from({ length: 8 }, (_, i) => s.sendAt + 0.55 + i * 0.3 + (i > 5 ? (i - 5) * 0.15 : 0));
   const last = s.reads[7];
@@ -153,28 +179,30 @@ let T = 2.6;
   SUBS.push([s.sendAt + 0.4, last + 0.6, 'ゆうき', '誰か1人くらい…'], [last + 0.7, s.to, 'ゆうき', '既読8で、返信0。']);
   SCENES.push(s); T = s.to;
 }
-for (const [who, clock, text, per, pause, delSlow, delFast, sub, seed] of [
-  ['haru', '14:03', '暇！行く', 0.3, 0.5, 0.2, 0.2, 'でも一番に返すの、<br>必死っぽいかな', 2],
-  ['sora', '14:04', '行きた', 0.28, 0.3, 0.22, 0.22, '誰か返してからにしよ', 3],
-  ['mei', '14:06', 'え行く行く！ちょうど暇してた〜', 0.17, 0.3, 0.18, 0.07, '…いや、そこまで<br>仲良くないか', 4],
+for (const [who, clock, segs, per, pause, delSlow, delFast, sub, seed] of [
+  ['haru', '14:03', [['ひま', '暇', ['暇', 'ひま', '暇な']], ['！', '', null], ['いく', '行く', ['行く', 'いく', '行くー']]], 0.24, 0.5, 0.2, 0.2, 'でも一番に返すの、<br>必死っぽいかな', 2],
+  // そらは「いきた」まで打って、漢字にする前に止まる
+  ['sora', '14:04', [['いきた', '', ['行きたい', '行きた', 'いきた']]], 0.26, 0.3, 0.22, 0.22, '誰か返してからにしよ', 3],
+  ['mei', '14:06', [['え', 'え', ['え', 'ええ', 'えー']], ['いくいく', '行く行く', ['行く行く', '行く', 'いくいく']], ['！', '', null], ['ひましてた', '暇してた', ['暇してた', '暇', 'ひましてた']], ['〜', '', null]], 0.15, 0.3, 0.18, 0.07, '…いや、そこまで<br>仲良くないか', 4],
 ]) {
-  const s = buildKeys({ id: 'chat', from: T, who, clock, type: text, typeAt: T + 0.35, per, pause, delAfter: 1.3, delSlow, delFast }, seed);
+  const s = buildKeys({ id: 'chat', from: T, who, clock, segs, typeAt: T + 0.35, per, pause, delAfter: 1.3, delSlow, delFast }, seed);
   s.kbDownAt = s.delEnd + 0.45; s.to = s.kbDownAt + 0.6;
   SUBS.push([s.typedEnd + 0.1, s.delEnd + 0.45, N[who], sub]);
   SCENES.push(s); T = s.to;
 }
-{ const s = { id: 'list', from: T, to: T + 4.6, lines: [0, 1, 2, 3, 4].map((i) => T + 0.35 + i * 0.7) }; SCENES.push(s); T = s.to; }
+{ const s = { id: 'list', from: T, to: T + 4.2, lines: [0, 1, 2, 3, 4].map((i) => T + 0.3 + i * 0.65) }; SCENES.push(s); T = s.to; }
 SCENES.push({ id: 'all', from: T, to: T + 2.2 }); T += 2.2;
 const PRESS = T; SCENES.push({ id: 'app', from: T, to: T + 107 / 30, frames: 'press' }); T += 107 / 30;
 const JOIN = T; SCENES.push({ id: 'app', from: T, to: T + 107 / 30, frames: 'join' }); T += 107 / 30;
-SCENES.push({ id: 'end', from: T, to: T + 2.6 }); T += 2.6;
+SCENES.push({ id: 'end', from: T, to: T + 2.4 }); T += 2.4;
 SUBS.push([PRESS + 0.2, JOIN - 0.1, '', '誘わなくても、<span class="emoji">🔥</span>を押すだけ。', 485], [JOIN + 0.15, JOIN + 107 / 30 - 0.1, '', '暇な人から、<br>返事が来る。', 265]);
 const DURATION = Math.round(T * 10) / 10;
 // 効果音のための出来事の一覧（sfx.py が読む）
 window.EVENTS = {
   duration: DURATION,
   hook: 1.0,
-  type: SCENES.filter((s) => s.keys).flatMap((s) => s.keys.filter((k) => k.kind === 'type').map((k) => k.t)),
+  type: SCENES.filter((s) => s.keys).flatMap((s) => s.keys.filter((k) => k.kind === 'type' && k.key !== 'cand0').map((k) => k.t)),
+  cand: SCENES.filter((s) => s.keys).flatMap((s) => s.keys.filter((k) => k.key === 'cand0').map((k) => k.t)),
   del: SCENES.filter((s) => s.keys).flatMap((s) => s.keys.filter((k) => k.kind === 'del').map((k) => k.t)),
   send: [SCENES[1].sendAt], reads: SCENES[1].reads,
   lines: SCENES.find((s) => s.id === 'list').lines, all: SCENES.find((s) => s.id === 'all').from,
@@ -185,13 +213,10 @@ const show = (id) => document.querySelectorAll('.layer').forEach((l) => { l.styl
 const clamp = (x) => Math.max(0, Math.min(1, x));
 
 function typedAt(s, t) {
-  if (!s.keys) return { text: '', key: null };
-  const chars = [...s.type];
-  let len = 0, key = null;
-  for (const k of s.keys) { if (k.t <= t) { len = k.len; if (t - k.t < 0.07) key = k.kind === 'del' ? 'del' : ((ROMA[k.ch] || 'a')[0]); } }
-  let text = chars.slice(0, len).join('');
-  if (s.sendAt && t >= s.sendAt) { text = ''; key = null; }
-  return { text, key };
+  let st = { committed: '', composing: '', cands: null }, key = null;
+  for (const k of s.keys || []) { if (k.t <= t) { st = k; key = t - k.t < 0.08 ? k.key : null; } }
+  if (s.sendAt && t >= s.sendAt) return { committed: '', composing: '', cands: null, key: null };
+  return { committed: st.committed, composing: st.composing, cands: st.cands, key };
 }
 
 function msg(viewer, from, text, meta) {
@@ -209,11 +234,18 @@ function renderChat(s, t) {
     msg(v, 'yuki', 'ありがと〜', v === 'yuki' ? '既読8<br>21:43' : '21:43');
   if (sent) html += `<div class="chip">今日</div>` + msg(v, 'yuki', MSG, v === 'yuki' ? (reads ? `既読${reads}<br>14:02` : '14:02') : '14:02');
   const log = document.getElementById('log'); log.innerHTML = html;
-  const { text, key } = typedAt(s, t);
+  const { committed, composing, cands, key } = typedAt(s, t);
+  const text = committed + composing;
   const kb = clamp((t - (s.kbDownAt ?? 1e9)) / 0.28); const e = 1 - Math.pow(1 - kb, 3);
   const up = kb < 1;
   const blink = Math.floor(t / 0.5) % 2 === 0;
-  document.getElementById('field').innerHTML = text ? `${text}${up ? '<span class="caret"></span>' : ''}` : (up ? (blink ? '<span class="caret" style="margin-left:0"></span>' : '') : '<span class="ph">メッセージを入力</span>');
+  document.getElementById('field').innerHTML = text ? `${committed}${composing ? `<span class="comp">${composing}</span>` : ''}${up ? '<span class="caret"></span>' : ''}` : (up ? (blink ? '<span class="caret" style="margin-left:0"></span>' : '') : '<span class="ph">メッセージを入力</span>');
+  // 候補の列: 打っている途中は変換の候補、それ以外は次の言葉の予測
+  const list = cands || (committed ? ['の', 'は', 'も', 'って'] : ['今日', '明日', '了解']);
+  document.getElementById('sug').innerHTML = list.map((c, i) => `<span class="${key === 'cand0' && i === 0 ? 'tap' : ''}">${c}</span>`).join('');
+  // 打っている途中は「空白」が「次候補」、「改行」が「確定」になる（本物の日本語キーボードと同じ）
+  document.querySelector('.k.space').textContent = composing ? '次候補' : '空白';
+  document.querySelector('.k.enter').textContent = composing ? '確定' : '改行';
   document.getElementById('send').className = 'send' + (text ? ' on' : '');
   document.getElementById('bottom').style.transform = `translateY(${252 * e}px)`;
   document.querySelectorAll('.k').forEach((k) => k.classList.toggle('press', key !== null && k.dataset.k === key));

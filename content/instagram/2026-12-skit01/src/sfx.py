@@ -38,6 +38,7 @@ def whoosh(amp, ms):
 
 for t in E['type']: add(t + random.uniform(-0.005, 0.005), click(random.uniform(1700, 2300), random.uniform(0.09, 0.13)))
 for t in E['del']: add(t, click(1400, 0.10, 16))
+for t in E.get('cand', []): add(t, click(2400, 0.10, 14))
 for t in E['send']: add(t, tone(420, 0.22, 90, 0.002, 0.04, 860))
 for t in E['reads']: add(t, tone(1250, 0.05, 40, 0.002, 0.012))
 add(E['hook'], tone(95, 0.30, 220, 0.004, 0.08))                  # 冒頭「でも実は」
