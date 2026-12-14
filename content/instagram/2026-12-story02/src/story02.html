@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-jp/700.css">
+<style>
+  /*
+   * 寸劇03「『いつでもいい』の真相」（グループのトーク・全員が同じ日を待っていた）
+   * データで上位だった要素: 寸劇・結末を先に見せる冒頭・字幕・30〜45秒・アプリは最後に答えとして
+   * 画面は 390×693pt（9:16）で作り、2.77倍で 1080×1920 に書き出す
+   * 字幕は y=150〜260pt（インスタの上の表示と、下のキャプション・右のボタンに隠れない範囲）
+   */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 390px; height: 693px; overflow: hidden; }
+  body { font-family: 'Noto Sans JP', sans-serif; font-feature-settings: 'palt' 1; color: #1A1A1A; -webkit-font-smoothing: antialiased; position: relative; background: #EEF0F3; }
+  .emoji { font-family: 'Noto Color Emoji', sans-serif; font-feature-settings: normal; }
+  .layer { position: absolute; inset: 0; display: none; }
+  /* ステータスバー */
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 6px 26px 0 34px; font-size: 16px; font-weight: 700; font-feature-settings: 'tnum' 1; z-index: 5; }
+  .status .r { display: flex; gap: 6px; align-items: center; }
+  /* トーク */
+  #chat { background: #EEF0F3; }
+  .head { position: absolute; top: 47px; left: 0; right: 0; height: 50px; background: #F7F8FA; border-bottom: 0.5px solid #D9DCE1; display: flex; align-items: center; padding: 0 14px; z-index: 4; }
+  .head .back { font-size: 24px; width: 28px; color: #1A1A1A; }
+  .head .title { flex: 1; text-align: center; font-size: 16px; font-weight: 700; margin-right: 28px; }
+  .head .title small { font-weight: 500; color: #75716A; margin-left: 3px; }
+  #log { position: absolute; left: 0; right: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 9px; }
+  .chip { align-self: center; font-size: 11px; color: #fff; background: rgba(60,64,72,0.35); border-radius: 10px; padding: 2px 10px; margin: 4px 0; }
+  .m { display: flex; align-items: flex-end; gap: 6px; }
+  .m.me { justify-content: flex-end; }
+  .av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex: none; align-self: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 2px; max-width: 250px; }
+  .name { font-size: 11px; color: #75716A; margin-left: 2px; }
+  .b { font-size: 15px; line-height: 1.45; padding: 8px 12px; border-radius: 18px; background: #fff; }
+  .me .b { background: #3E7BF5; color: #fff; }
+  .meta { font-size: 10px; color: #8A8D93; line-height: 1.3; text-align: right; white-space: nowrap; padding-bottom: 2px; }
+  .them .meta { text-align: left; }
+  #bottom { position: absolute; left: 0; right: 0; bottom: 0; }
+  .input { background: #F7F8FA; border-top: 0.5px solid #D9DCE1; padding: 7px 10px; display: flex; align-items: center; gap: 8px; height: 54px; }
+  .plus { width: 26px; color: #8A8D93; font-size: 22px; text-align: center; }
+  .field { flex: 1; height: 36px; border-radius: 18px; background: #fff; border: 0.5px solid #D9DCE1; padding: 0 12px; font-size: 15px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  .caret { display: inline-block; width: 2px; height: 19px; background: #3E7BF5; margin-left: 1px; }
+  .ph { color: #A5A8AE; }
+  .send { width: 30px; height: 30px; border-radius: 50%; background: #C9CCD2; display: flex; align-items: center; justify-content: center; }
+  .send.on { background: #3E7BF5; }
+  .kb { background: #D3D6DC; height: 252px; padding: 0 3px; }
+  .sug { height: 38px; display: flex; align-items: center; justify-content: space-around; font-size: 15px; border-bottom: 0.5px solid rgba(0,0,0,0.08); margin: 0 -3px 8px; }
+  /* 日本語のフリック入力（10キー）。左右は灰色の機能キー、まん中の3列がかな */
+  #keys { display: grid; grid-template-columns: 58px 1fr 1fr 1fr 58px; grid-template-rows: repeat(4, 46px); gap: 6px; padding: 0 3px; }
+  .k { border-radius: 6px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 500; color: #1A1A1A; }
+  .k.g { background: #AEB2BA; font-size: 13px; font-weight: 500; }
+  .k.tall { grid-row: span 2; }
+  .k.small-k { font-size: 15px; }
+  .k.press { background: #AEB2BA; }
+  .k.g.press { background: #fff; }
+  .comp { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .sug span { padding: 4px 10px; border-radius: 6px; }
+  .sug span.tap { background: #AEB2BA; }
+  .who { position: absolute; top: 103px; left: 50%; transform: translateX(-50%); z-index: 6; font-size: 13px; font-weight: 700; color: #fff; border-radius: 14px; padding: 3px 12px 3px 4px; white-space: nowrap; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .who i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  /* ラベルの後ろの帯（古いメッセージがラベルの下に重ならないように、トークの背景色で隠す） */
+  #whoband { position: absolute; top: 97px; left: 0; right: 0; height: 40px; z-index: 5; }
+  /* 人が切り替わるときの名前カード */
+  #pcard { position: absolute; inset: 0; z-index: 12; display: none; background: rgba(20,20,26,0.45); }
+  #pcard .c { position: absolute; left: 50%; top: 300px; transform: translate(-50%, -50%); background: #fff; border-radius: 22px; padding: 18px 28px; display: flex; align-items: center; gap: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); white-space: nowrap; }
+  #pcard .a { width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  #pcard .n { font-size: 24px; font-weight: 700; }
+  #pcard .d { font-size: 13px; font-weight: 700; color: #75716A; }
+  /* 紙のカード（デザインの決まりと同じ） */
+  .paper { background: #F7F5F0; }
+  .card { position: absolute; left: 36px; right: 36px; top: 310px; transform: translateY(-50%); }
+  .card .h { font-size: 34px; font-weight: 700; line-height: 1.45; }
+  .card .s { font-size: 17px; font-weight: 500; line-height: 1.6; color: #75716A; }
+  .hot { color: #D9480F; }
+  .list { position: absolute; left: 36px; right: 36px; top: 300px; transform: translateY(-50%); }
+  .list .t { font-size: 17px; font-weight: 500; color: #75716A; margin-bottom: 14px; }
+  .list .li { font-size: 18px; font-weight: 700; line-height: 1.5; margin-bottom: 12px; opacity: 0; }
+  .list .li span { font-weight: 500; color: #75716A; margin-right: 8px; }
+  .handle { position: absolute; left: 36px; top: 520px; font-size: 13px; font-weight: 500; color: #75716A; }
+  /* 友達（はる）のロック画面。どこの機種のものでもない、ふつうのロック画面 */
+  #lock { background: linear-gradient(170deg, #9AA8C7 0%, #6D7FA8 45%, #3F4C6E 100%); color: #fff; }
+  #lock .status { color: #fff; }
+  #lock .date { position: absolute; top: 92px; width: 100%; text-align: center; font-size: 18px; font-weight: 500; opacity: 0.92; }
+  #lock .clock2 { position: absolute; top: 112px; width: 100%; text-align: center; font-size: 86px; font-weight: 500; letter-spacing: -1px; font-feature-settings: 'tnum' 1; }
+  #lock .who2 { position: absolute; top: 104px; }
+  .notif { position: absolute; left: 12px; right: 12px; top: 300px; border-radius: 22px; background: rgba(245,245,248,0.9); color: #1A1A1A; padding: 12px 14px 13px; box-shadow: 0 8px 30px rgba(0,0,0,0.18); }
+  .notif .row1 { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6B6A75; }
+  .notif .row1 img { width: 22px; height: 22px; border-radius: 6px; }
+  .notif .row1 .now { margin-left: auto; }
+  .notif .tt { font-size: 15px; font-weight: 700; margin-top: 6px; }
+  .notif .bd { font-size: 14px; line-height: 1.45; margin-top: 2px; }
+  /* 本物のアプリの画面 */
+  #app { background: #FAFAFC; }
+  #app img { position: absolute; top: 47px; left: 0; width: 390px; height: 646px; }
+  /* 字幕と冒頭の大きい文字 */
+  #sub { position: absolute; left: 24px; right: 24px; top: 205px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; z-index: 10; pointer-events: none; }
+  #sub .box { background: rgba(255,255,255,0.97); border-radius: 14px; padding: 10px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.14); text-align: center; }
+  #sub .by { font-size: 11px; font-weight: 700; color: #75716A; margin-bottom: 2px; }
+  #sub .tx { font-size: 19px; font-weight: 700; line-height: 1.45; }
+  /* 冒頭: 上に大きい文字、下に「既読8・返信0」の本物の証拠（トーク画面）が見えるように */
+  #hook { position: absolute; left: 0; right: 0; top: 97px; height: 230px; z-index: 11; display: none; background: linear-gradient(#F7F5F0 78%, rgba(247,245,240,0)); }
+  #hook .h1 { position: absolute; left: 36px; right: 36px; top: 28px; font-size: 31px; font-weight: 700; line-height: 1.25; }
+  #hook .h2 { position: absolute; left: 36px; right: 36px; top: 152px; font-size: 22px; font-weight: 700; line-height: 1.45; opacity: 0; }
+  #tap { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(26,26,26,0.18); border: 2px solid rgba(255,255,255,0.9); z-index: 9; display: none; }
+
+  /* 届くメッセージの見た目（打つほうではなく、読むほう） */
+  .typ { display: flex; gap: 5px; padding: 13px 15px; }
+  .typ i { display: block; width: 7px; height: 7px; border-radius: 50%; background: #9A9DA4; }
+  .nic { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(160deg,#5B8DEF,#3E64D8); display: flex; align-items: center; justify-content: center; }
+  .notif.n { opacity: 0; }
+  #bottom .kb { display: none; }
+  #end .s2 { position: absolute; left: 36px; right: 30px; top: 380px; font-size: 16px; font-weight: 500; line-height: 1.6; color: #75716A; }
+
+  .row{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:0.5px solid #E3E5E9}
+  .row .av{align-self:center;width:40px;height:40px;font-size:16px}
+  .row .nm{font-size:15px;font-weight:700}
+  .row .pv{font-size:13px;color:#8A8D93;margin-top:1px;white-space:nowrap}
+  .row .pv.new{color:#1A1A1A;font-weight:700}
+  .row .tm{position:absolute;right:16px;top:11px;font-size:11px;color:#8A8D93}
+  .row .bd2{position:absolute;right:16px;bottom:11px;min-width:18px;height:18px;border-radius:9px;background:#E5484D;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  #listtitle{position:absolute;top:47px;left:0;right:0;height:50px;background:#F7F8FA;border-bottom:0.5px solid #D9DCE1;display:flex;align-items:center;padding:0 16px;font-size:20px;font-weight:700;z-index:4}
+  #hook2{position:absolute;left:0;right:0;top:386px;height:230px;z-index:11;background:linear-gradient(rgba(247,245,240,0),#F7F5F0 18%);}
+  #hook2 .h1{position:absolute;left:36px;right:30px;top:34px;font-size:31px;font-weight:700;line-height:1.28}
+  #tapdot{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(26,26,26,0.18);border:2px solid rgba(255,255,255,.9);z-index:9;display:none}
+  .m.me .b.old{background:#3E7BF5}
+  .chip2{align-self:center;font-size:12px;color:#fff;background:rgba(60,64,72,0.45);border-radius:10px;padding:2px 10px;margin:8px 0 0}
+</style></head>
+<body>
+<div id="list" class="layer" style="background:#fff">
+  <div class="status"><span class="clock">12:40</span><span class="r" id="icons"></span></div>
+  <div id="listtitle">トーク</div>
+  <div id="rows"></div>
+</div>
+<div id="chat" class="layer">
+  <div class="status"><span class="clock">12:45</span><span class="r" id="icons2"></span></div>
+  <div class="head"><span class="back">‹</span><div class="title">そら</div></div>
+  <div id="log"></div>
+  <div id="bottom"><div class="input"><span class="plus">＋</span><div class="field"><span class="ph">メッセージを入力</span></div><span class="send"></span></div></div>
+</div>
+<div id="end" class="layer paper">
+  <div class="card"><div class="h" id="endh"></div></div>
+  <div class="s2" id="ends"></div>
+  <div class="handle">マジ暇｜@majihima.app</div>
+</div>
+<div id="hook2"><div class="h1">誕生日に「今日あそぼ」と送ったら、<br>6人全員から<br><span class="hot">同じ返事</span>が来た。</div></div>
+<div id="tapdot"></div>
+<div id="pcard"><div class="c"><div class="a" id="pca"></div><div><div class="d" id="pcd"></div><div class="n" id="pcn"></div></div></div></div>
+<div id="sub"></div>
+<script>
+const ICONS = `<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1A1A1A"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1A1A1A"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1A1A1A"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1A1A1A"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0z M3.5 6.9a6.4 6.4 0 0 1 9 0l-1.5 1.5a4.3 4.3 0 0 0-6 0z M1.3 4.7a9.5 9.5 0 0 1 13.4 0L13.2 6.2a7.4 7.4 0 0 0-10.4 0z" fill="#1A1A1A"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" fill="none" stroke="#1A1A1A" opacity="0.4"/><rect x="2" y="2" width="15" height="9" rx="2" fill="#1A1A1A"/><rect x="24" y="4.5" width="2" height="4" rx="1" fill="#1A1A1A" opacity="0.4"/></svg>`;
+
+document.getElementById('icons').innerHTML = ICONS; document.getElementById('icons2').innerHTML = ICONS;
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const out3 = (x) => 1 - Math.pow(1 - x, 3);
+const FR = [
+  { n: 'そら', c: '#6366F1', t: 0.5, tm: '12:41' },
+  { n: 'はる', c: '#10B981', t: 1.1, tm: '12:41' },
+  { n: 'めい', c: '#EC4899', t: 1.62, tm: '12:42' },
+  { n: 'ゆうき', c: '#F59E0B', t: 2.08, tm: '12:42' },
+  { n: 'なつ', c: '#0EA5E9', t: 2.55, tm: '12:44' },
+  { n: 'けん', c: '#8B5CF6', t: 3.0, tm: '12:44' },
+  { n: 'あおい', c: '#14B8A6', t: 19.6, tm: '12:49', last: true },
+];
+const REPLY = 'ごめん、また今度ね！';
+const HOOKEND = 3.9, B0 = 8.2, B1 = 18.7, ENDT = 23.4, TOTAL = 26.8;
+const SUBS = [
+  [4.7, 7.0, 'りく', '6人全員、<br>同じ返事…？'],
+  [15.4, 17.9, 'りく', '…これ、おれが<br>いつも言ってたやつだ'],
+  [20.4, 22.9, 'りく', 'あおい…？<br>3年ぶりなのに'],
+];
+const PAST = [
+  { at: 9.0, d: '1/20', m: 'ごめん、また今度ね！' },
+  { at: 10.6, d: '2/9', m: 'ごめん、今日ちょっと無理。また今度ね！' },
+  { at: 12.5, d: '3/2', m: 'ごめん、また今度ね！' },
+];
+const SORA = { at: 15.0, m: 'また今度って、いつ？' };
+window.EVENTS = { duration: TOTAL, notifs: [], msgs: [...FR.map(f => f.t), SORA.at, ...PAST.map(p=>p.at)].sort((a,b)=>a-b), typing: [[13.7, 15.0]], swish: [B0, B1], riser: ENDT - 1.4, end: ENDT };
+const show = (id) => document.querySelectorAll('.layer').forEach((l) => { l.style.display = l.id === id ? 'block' : 'none'; });
+function rowsHTML(t) {
+  return FR.map((f, i) => {
+    const got = t >= f.t;
+    const a = got ? clamp((t - f.t) / 0.25) : 0;
+    const pv = got ? `<div class="pv new">${f.last ? 'いま、家の前にいる。' : REPLY}</div>` : `<div class="pv">りく: ${f.last ? 'ひさしぶり！元気？' : '今日、誕生日なんだけど、あそばない？'}</div>`;
+    const tm = got ? f.tm : (f.last ? '3年前' : '12:40');
+    const bg = got ? `rgba(62,123,245,${0.12 * (1 - a * 0.0) * Math.max(0,1-(t-f.t)/0.9)})` : 'transparent';
+    const bd = got ? `<div class="bd2" style="transform:scale(${0.6+0.4*out3(a)})">1</div>` : '';
+    return `<div class="row" style="top:${97 + i * 56}px;background:linear-gradient(${bg},${bg}),#fff"><div class="av" style="background:${f.c}">${f.n[0]}</div><div><div class="nm">${f.n}</div>${pv}</div><div class="tm">${tm}</div>${bd}</div>`;
+  }).join('');
+}
+function renderChat(t) {
+  let h = '';
+  PAST.forEach((p) => { if (t >= p.at) { const a = clamp((t - p.at) / 0.22); h += `<div class="chip2" style="opacity:${a}">${p.d}</div><div class="m me" style="opacity:${a};transform:scale(${0.9 + 0.1 * out3(a)});transform-origin:right bottom"><div class="col"><div class="b">${p.m}</div></div></div>`; } });
+  if (t >= 13.7 && t < SORA.at) { const dots = [0,1,2].map((i) => `<i style="opacity:${0.35 + 0.65 * Math.max(0, Math.sin(t * 7 - i * 0.9))}"></i>`).join(''); h += `<div class="m them" style="margin-top:6px"><div class="av" style="background:#6366F1">そ</div><div class="col"><div class="b typ">${dots}</div></div></div>`; }
+  if (t >= SORA.at) { const a = clamp((t - SORA.at) / 0.22); h += `<div class="m them" style="margin-top:6px;opacity:${a};transform:scale(${0.9 + 0.1 * out3(a)});transform-origin:left bottom"><div class="av" style="background:#6366F1">そ</div><div class="col"><div class="b">${SORA.m}</div></div></div>`; }
+  const log = document.getElementById('log'); log.innerHTML = h; log.style.top = '120px';
+}
+window.render = (t) => {
+  const hook = document.getElementById('hook2');
+  hook.style.display = t < HOOKEND ? 'block' : 'none';
+  hook.style.opacity = t < HOOKEND - 0.3 ? 1 : clamp((HOOKEND - t) / 0.3);
+  const td = document.getElementById('tapdot'); td.style.display = 'none';
+  const pc = document.getElementById('pcard'); pc.style.display = 'none';
+  let el;
+  if (t >= ENDT) {
+    show('end'); const u = t - ENDT;
+    document.getElementById('endh').innerHTML = '玄関の外に、<br><span class="hot">だれ</span>かいる。';
+    document.getElementById('ends').innerHTML = '第1話 おわり｜つづく';
+    document.getElementById('end').style.opacity = out3(clamp(u / 0.4));
+  } else if (t >= B0 && t < B1) {
+    show('chat'); renderChat(t);
+    const e = out3(clamp((t - B0) / 0.3)); const c = document.getElementById('chat');
+    c.style.transform = `translateX(${(1 - e) * 60}px)`; c.style.opacity = 0.3 + 0.7 * e;
+    const a = t - B0;
+    if (a < 0.65) { pc.style.display = 'block'; pc.style.opacity = a < 0.1 ? a / 0.1 : a > 0.47 ? Math.max(0, (0.65 - a) / 0.18) : 1;
+      document.getElementById('pca').style.background = '#6366F1'; document.getElementById('pca').textContent = 'そ';
+      document.getElementById('pcn').textContent = 'そらとのトーク'; document.getElementById('pcd').textContent = '過去のやりとり'; }
+  } else {
+    show('list'); document.querySelector('#list .clock').textContent = t >= 19.6 ? '12:49' : t >= 2 ? '12:44' : '12:40'; document.getElementById('rows').innerHTML = rowsHTML(t);
+    const c = document.getElementById('list'); c.style.transform = 'none'; c.style.opacity = 1;
+    if (t >= B1) { const e = out3(clamp((t - B1) / 0.3)); c.style.transform = `translateX(${(1 - e) * -60}px)`; c.style.opacity = 0.3 + 0.7 * e; }
+    if (t > B0 - 0.45 && t < B0) { td.style.display = 'block'; td.style.left = '300px'; td.style.top = (97 + 28) + 'px'; }
+  }
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  const s = document.getElementById('sub');
+  s.innerHTML = sub ? `<div class="box"><div class="by">${sub[2]}の心の声</div><div class="tx">${sub[3]}</div></div>` : '';
+  s.style.opacity = sub ? clamp((t - sub[0]) / 0.15) : 0;
+  s.style.top = 60 + 'px';
+  return null;
+};
+window.render(0);
+</script>
+</body></html>
