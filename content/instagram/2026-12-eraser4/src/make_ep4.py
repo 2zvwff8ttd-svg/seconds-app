@@ -60,7 +60,8 @@ svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://
  <rect x="75" y="200" width="240" height="200" rx="10" fill="#181d23" stroke="#3d4450" stroke-width="3"/>
  <text x="92" y="222" font-size="10" fill="#9fb0c3" font-family="Noto Sans JP, sans-serif">このカメラについて</text>
  <g font-size="11" fill="#e4ebf2" font-weight="500" font-family="Noto Sans JP, sans-serif"><text x="92" y="244">1　撮られた人は、存在ごと消える。</text><text x="92" y="265">2　顔が写っていないと、効かない。</text><text x="92" y="286">3　撮った人だけが、覚えている。</text><text x="92" y="307">4　写真は24時間で、白紙になる。</text><text x="92" y="328">5　撮るたび、思い出が1つ消える。</text><text x="92" y="349">6　フィルムは、5枚。</text></g>
- <rect id="rc7bg" x="86" y="358" width="222" height="20" rx="3" fill="#D9480F"/><text x="92" y="372" font-size="11" fill="#fff" font-weight="700" font-family="Noto Sans JP, sans-serif">7　他人に写真を見られると、消える。</text>
+ <text x="92" y="370" font-size="11" fill="#7b8794" font-family="Noto Sans JP, sans-serif">8　▒▒▒▒ ▒▒▒▒▒▒▒▒</text>
+ <rect id="rc7bg" x="86" y="376" width="222" height="20" rx="3" fill="#D9480F"/><text x="92" y="390" font-size="11" fill="#fff" font-weight="700" font-family="Noto Sans JP, sans-serif">7　他人に写真を見られると、消える。</text>
  <circle cx="195" cy="462" r="26" fill="#d6d0c0" stroke="#8d887a"/><circle cx="130" cy="462" r="12" fill="#d6d0c0" stroke="#8d887a"/><circle cx="260" cy="462" r="12" fill="#d6d0c0" stroke="#8d887a"/>
  <g id="scan" stroke="#000" opacity=".1"></g>
  <rect width="390" height="693" fill="url(#vign)"/>
