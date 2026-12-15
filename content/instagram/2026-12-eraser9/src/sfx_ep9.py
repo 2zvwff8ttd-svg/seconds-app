@@ -1,6 +1,6 @@
 import math, random, struct, wave, json
-SR=48000; S=json.load(open('../vv/ep9v/sched.json')); DUR=S['total']+1
-buf=[0.0]*int(SR*DUR); random.seed(9)
+SR=48000; S=json.load(open('../vv/ep9b/sched.json')); DUR=S['total']+1
+buf=[0.0]*int(SR*DUR); random.seed(19)
 def add(t,xs,g=1.0):
     i0=int(t*SR)
     for k,v in enumerate(xs):
@@ -16,18 +16,22 @@ def noise(amp,ms,lo=.6,a=.002,d=.05):
     for k in range(n):
         p=lo*p+(1-lo)*random.uniform(-1,1); o.append(amp*e[k]*p*3)
     return o
-# 昼の部屋: 時計の音と、遠い外の音
 add(0,noise(.02,int(S['end']*1000),.97,.8,60))
 t=.4
-while t<S['th1']: add(t,tone(1400,.012,30,.001,.012)); t+=1.0
-add(3.0,noise(.08,160,.5,.005,.06))  # ドアが閉まる小さな音
-# りく: 気づく低い音
-add(S['r1']-.3,tone(70,.14,900,.02,.4)); add(S['r1']-.3,tone(520,.03,700,.05,.3,300))
-# 探す音(紙ずれ)
-for tt in (S['k2']+3.0,S['k2']+4.2): add(tt,noise(.1,260,.4,.02,.1))
-# アルバムを開く
-add(S['al0']-.4,noise(.12,300,.5,.02,.12)); add(S['al0'],tone(110,.1,1500,.05,.8)); add(S['al0'],noise(.05,1500,.5,.2,.7))
-add(S['r3']-.2,tone(60,.1,700,.02,.3))
+while t<S['fb0']: add(t,tone(1400,.01,30,.001,.012)); t+=1.0
+# 空振りのシャッター: カチ、カチ
+for c in (S['click1'],S['click2']):
+    add(c,noise(.25,25,.3,.001,.01)); add(c+.03,tone(700,.08,40,.001,.02))
+# フィルムなし表示: 警告音
+add(S['cb0'],tone(220,.12,500,.01,.2)); add(S['cb0']+.5,tone(220,.12,500,.01,.2))
+# 告白: 低いうなり
+add(S['r2']-.3,tone(70,.1,1200,.05,.5))
+# 回想: 雨と、場面ごとの音
+for i in range(5):
+    t0=S['fb0']+.2+i*3.0
+    add(t0,noise(.08,2800,.95,.3,1.6)); add(t0,tone(180,.05,900,.1,.5,90))
+add(S['fb0'],noise(.06,int((S['fb1']-S['fb0'])*1000),.97,.5,40))
+add(S['f6']-.2,tone(70,.1,900,.02,.4))
 t0=S['end']-1.2;n=int(SR*1.2)
 add(t0,[0.10*math.sin(math.pi*(k/n))**2*math.sin(2*math.pi*(90+80*(k/n))*(k/SR)) for k in range(n)])
 add(S['end'],tone(60,.22,1400,.003,.6))
