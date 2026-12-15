@@ -71,7 +71,7 @@ svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://
 logic='''
 const SCH=%SCH%;const D=SCH.dur;
 const NM={yuki:['ゆうき','#5b7a4e'],riku:['りく','#4a6fa5'],kana:['かなで','#8b6aa0']};
-const LINES=[['th1','yuki','…この写真は、明日の午後には白紙になる','th'],['th2','yuki','…こんな時間に、誰だ','th'],['k0','kana','ゆうき、いる？<br>ちょっとだけ、話したくて','say'],['k1','kana','…あれ。机の上のそれ、何の写真？','say'],['th3','yuki','…見られたら、おれが消える','th'],['y1','yuki','…何でもない','say'],['k2','kana','…なんで、破いたの？','say'],['y2','yuki','…いらないから','say'],['k3','kana','ゆうき、最近へんだよ','say'],['th4','yuki','…これで、いい','th'],['r1','riku','…おれ、撮られた？','say']];
+const LINES=[['th1','yuki','…この写真は、<br>明日の午後には白紙になる','th'],['th2','yuki','…こんな時間に、誰だ','th'],['k0','kana','ゆうき、いる？<br>ちょっとだけ、話したくて','say'],['k1','kana','…あれ。机の上のそれ、何の写真？','say'],['th3','yuki','…見られたら、おれが消える','th'],['y1','yuki','…何でもない','say'],['k2','kana','…なんで、破いたの？','say'],['y2','yuki','…いらないから','say'],['k3','kana','ゆうき、最近へんだよ','say'],['th4','yuki','…これで、いい','th'],['r1','riku','…おれ、撮られた？','say']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const blinkAt=(t,list)=>list.some(c=>Math.abs(t-c)<.09);
 const GR=['RM','EN'];const only=(id)=>GR.forEach(g=>document.getElementById(g).style.display=g===id?'block':'none');
@@ -99,12 +99,12 @@ function sceneEN(t,stage){only('EN');
  document.getElementById('doorPanel').setAttribute('width',(118*(1-o)+10*o).toFixed(1));
  document.getElementById('outside').setAttribute('fill',dawn?'#e3dccb':'#2b3a55');
  document.getElementById('nightTint').setAttribute('opacity',dawn?0.02:.38);
- const ywx=kf(t,[[stage==='night'?SCH.s2:SCH.s4,150],[stage==='night'?SCH.open:SCH.bell,170],[stage==='night'?SCH.open+.6:SCH.open2,230]]);
+ const ywx=dawn?kf(t,[[SCH.s4,120],[SCH.bell,140],[SCH.open2,175]]):kf(t,[[SCH.s2,150],[SCH.open,170],[SCH.open+.6,225]]);
  const yk=figure({who:'yuki',x:ywx,y:552,s:1.0,arms:'hang',walk:(stage==='night'&&t<SCH.open+.6)?(t-SCH.s2)*8:undefined,t,mood:'neutral',eyes:dawn&&t>=SCH.r1?'wide':'n',lx:3,brow:dawn&&t>=SCH.r1?'up':'neutral',mouth:0,wet:false,blink:blinkAt(t,[SCH.s2+3,SCH.s4+2])});
  let out='';
  if(o>0.4){
   if(!dawn)out=figure({who:'kana',x:332,y:552,s:1.0,arms:'hang',t,flip:true,mood:'sad',eyes:'n',lx:-3,brow:'sad',mouth:speak('kana',t),wet:false,blink:blinkAt(t,[SCH.k0+2])});
-  else out=figure({who:'riku',x:336,y:552,s:1.0,arms:'pocket',t,flip:true,mood:'sad',eyes:'down',lx:0,brow:'sad',mouth:speak('riku',t),wet:false,blink:blinkAt(t,[SCH.r1+1.8])});
+  else out=figure({who:'riku',x:352,y:552,s:1.0,arms:'pocket',t,flip:true,mood:'sad',eyes:'down',lx:0,brow:'sad',mouth:speak('riku',t),wet:false,blink:blinkAt(t,[SCH.r1+1.8])});
  }
  document.getElementById('charsOut').innerHTML=out;document.getElementById('charsEN').innerHTML=yk;
  const sT=dawn?SCH.s4:SCH.s2,eT=dawn?SCH.s4_end:SCH.s2_end;
