@@ -28,6 +28,7 @@ while t<S['blank0']:
 steps(S['run0'],S['run1'],.2,.12); steps(S['y0']-.2,S['run1'],.19,.13)
 # 奪う
 add(S['snatch'],noise(.2,200,.3,.01,.08)); add(S['snatch'],tone(300,.06,180,.005,.07,120))
+add(S['rc0'],tone(160,.10,int((S['rc1']-S['rc0'])*1000),.15,1.5,60)); add(S['rc0'],noise(.09,int((S['rc1']-S['rc0'])*1000),.4,.2,1.0)); add(S['rc0'],tone(900,.05,120,.002,.05))
 # 白紙: 低いうなり
 add(S['blank0'],tone(70,.2,1800,.02,.8)); add(S['blank0'],tone(400,.04,1200,.1,.6,150))
 add(S['blank0']+.1,noise(.06,800,.5,.1,.4))
