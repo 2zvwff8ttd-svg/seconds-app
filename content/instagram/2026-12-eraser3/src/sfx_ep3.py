@@ -35,11 +35,14 @@ shutter(S['flash']); add(S['flash'],tone(900,.1,900,.01,.35,70)); add(S['flash']
 add(S['flash']+.4,noise(.08,160,.5,.002,.05))
 # ロッカー室
 steps(S['hina_in0'],S['hina_in1'],.28,.1); add(S['h2']+1.4,noise(.12,100,.5,.002,.04)); add(S['h2']+1.7,noise(.1,100,.5,.002,.04))
-# 帰り道: 虫の声と遠い電車
-t=S['s5']
-while t<S['s5_end']:
-    for k in range(3): add(t+k*.06,tone(4200,.012,40,.002,.02))
-    t+=.5+random.random()*.5
+# 帰り道: 冬の夜の風と、遠くを通る車(虫は鳴かない季節)
+p1=p2=0
+for k in range(int(SR*(S['s5_end']-S['s5']))):
+    n=random.uniform(-1,1);p1=.97*p1+.03*n;p2=.9995*p2+.0005*n
+    i=int(S['s5']*SR)+k
+    if i<len(buf): buf[i]+=(p1-p2)*.30
+for ct in (S['s5']+6.0,S['s5']+13.5):
+    nn=int(SR*3.0);add(ct,[.05*math.sin(math.pi*(k/nn))**2*random.uniform(-1,1) for k in range(nn)])
 steps(S['yuki_in0'],S['yuki_in1'],.31,.1)
 # 思い出が消える音
 add(S['mem'],noise(.15,900,.4,.15,.3)); add(S['mem'],tone(180,.08,1200,.05,.5,60))

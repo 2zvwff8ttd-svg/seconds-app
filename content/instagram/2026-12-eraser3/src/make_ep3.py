@@ -9,8 +9,8 @@ def R(a,b):
     assert a in js,'missing '+a[:60]
     js=js.replace(a,b,1)
 # --- パレット追加: 店長/ひなた/制服のゆうき ---
-R("\n else if(P.arms==='cam'){","\n else if(P.arms==='pointR'){const a=arm(124,306,-6,-6,pal.jarm,1,1),b=arm(216,306,96,-10,pal.jarm2,1);armsFront=a.s+b.s+`<line x1=\"${b.hx}\" y1=\"${b.hy}\" x2=\"${b.hx+16}\" y2=\"${b.hy-3}\" stroke=\"#ecccab\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>`}\n else if(P.arms==='cam'){")
-R("const PAL={","const PAL={\n mgr:{jacket:'#3f7a8c',jd:'#336675',jarm:'#3a7283',jarm2:'#3f7a8c',hood:'#e9edf0',pants:'#34383f',pants2:'#393d45',hair:'#8c8f94',hairHi:'#b9bcc0',shoe:'#2b2d33',rim:false,hairv:'d',glasses:true},\n hina:{jacket:'#3c8a5c',jd:'#2f7048',jarm:'#388055',jarm2:'#3c8a5c',hood:'#f1efe9',pants:'#3a4150',pants2:'#3f4655',hair:'#5a3b2a',hairHi:'#8a6048',shoe:'#e8e9ec',rim:false,hairv:'e',fem:true},\n yukiU:{jacket:'#3c8a5c',jd:'#2f7048',jarm:'#388055',jarm2:'#3c8a5c',hood:'#f1efe9',pants:'#3b3f48',pants2:'#40454f',hair:'#4a3426',hairHi:'#7a5a44',shoe:'#e8e9ec',rim:false,hairv:'b'},")
+R("\n else if(P.arms==='cam'){","\n else if(P.arms==='pointR'){const a=arm(124,306,-6,-6,pal.jarm,1,0),b=arm(216,306,96,-10,pal.jarm2,1);armsFront=a.s+b.s+`<line x1=\"${b.hx}\" y1=\"${b.hy}\" x2=\"${b.hx+16}\" y2=\"${b.hy-3}\" stroke=\"#ecccab\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>`}\n else if(P.arms==='cam'){")
+R("const PAL={","const PAL={\n mgr:{jacket:'#3f7a8c',jd:'#336675',jarm:'#3a7283',jarm2:'#3f7a8c',hood:'#e9edf0',pants:'#34383f',pants2:'#393d45',hair:'#8c8f94',hairHi:'#b9bcc0',shoe:'#2b2d33',rim:false,hairv:'d',glasses:true},\n hina:{jacket:'#3c8a5c',jd:'#2f7048',jarm:'#388055',jarm2:'#3c8a5c',hood:'#f1efe9',pants:'#3a4150',pants2:'#3f4655',hair:'#5a3b2a',hairHi:'#8a6048',shoe:'#e8e9ec',rim:false,hairv:'e',fem:true},\n yukiU:{watch:true,jacket:'#3c8a5c',jd:'#2f7048',jarm:'#388055',jarm2:'#3c8a5c',hood:'#f1efe9',pants:'#3b3f48',pants2:'#40454f',hair:'#4a3426',hairHi:'#7a5a44',shoe:'#e8e9ec',rim:false,hairv:'b'},")
 # 髪: 店長(短髪・額が広い)、ひなた(ボブ)
 R("const hair=pal.hairv==='c'?`","const hair=pal.hairv==='d'?`<path d=\"M141 238 Q136 208 170 200 Q204 206 199 238 Q196 224 186 220 Q170 216 154 222 Q144 228 141 238Z\" fill=\"${pal.hair}\" stroke=\"#1b2230\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M150 214 Q166 206 188 212\" stroke=\"${pal.hairHi}\" stroke-width=\"2\" fill=\"none\" opacity=\".8\" stroke-linecap=\"round\"/>`:pal.hairv==='e'?`<path d=\"M139 250 Q128 198 170 187 Q212 194 203 250 Q203 262 201 276 Q190 270 188 256 Q186 232 170 226 Q154 232 152 256 Q150 270 139 276 Q137 262 139 250Z\" fill=\"${pal.hair}\" stroke=\"#1b2230\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M150 206 Q168 194 190 204\" stroke=\"${pal.hairHi}\" stroke-width=\"2.4\" fill=\"none\" opacity=\".8\" stroke-linecap=\"round\"/>`:pal.hairv==='c'?`")
 # メガネ(店長)
@@ -119,7 +119,7 @@ function sceneSR(t){only('SR');const u=t-SCH.s5;
  const forgot=t>=SCH.mem&&t<SCH.mem+1.4;
  const kn=figure({who:'kana',x:120,y:640,s:1.0,arms:'hang',t,mood:'neutral',eyes:'n',lx:3,brow:'neutral',mouth:speak('kana',t),wet:false,blink:blinkAt(t,[SCH.s5+1.5,SCH.k2+3]),tilt:2});
  const yk=figure({who:'yukiU',x:yx,y:640,s:1.0,arms:'hang',walk:yw,t,flip:true,mood:'neutral',eyes:(t>=SCH.y2)?'down':'n',lx:-3,ly:t>=SCH.y2?3:0,brow:(t>=SCH.y2)?'sad':'neutral',mouth:speak('yuki',t),wet:false,tilt:(t>=SCH.y2)?5:0});
- const nb='<g transform="translate(104 560) rotate(-8)"><rect x="-12" y="-16" width="24" height="32" rx="2" fill="#f2efe6" stroke="#8d887a" stroke-width="1.2"/><path d="M-7 -8 h14 M-7 -2 h14 M-7 4 h10" stroke="#b9b4a7" stroke-width="1"/></g>';
+ const nb='';
  document.getElementById('charsSR').innerHTML=kn+nb+yk;
  // 遠足の思い出が消える(白いもやと小さな画面のゆがみ)
  const g=document.getElementById('glitch');

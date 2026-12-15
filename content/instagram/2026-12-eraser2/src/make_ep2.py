@@ -84,6 +84,8 @@ js=js.replace("${mouth}${drops}</g>`;","${mouth}${drops}${P.tear!==undefined?tea
 js=js.replace("function figure(P){","function tearSvg(u){const y=264+((u*60)%26);const o=Math.min(1,u*3);return `<path d=\"M156 263 Q153 273 156 285\" stroke=\"#bfe0f5\" stroke-width=\"2\" fill=\"none\" opacity=\"${(.85*o).toFixed(2)}\"/><path d=\"M184 263 Q187 273 184 285\" stroke=\"#bfe0f5\" stroke-width=\"2\" fill=\"none\" opacity=\"${(.85*o).toFixed(2)}\"/><circle cx=\"155\" cy=\"${y}\" r=\"2.6\" fill=\"#d7ecfa\" opacity=\"${o.toFixed(2)}\"/><circle cx=\"185\" cy=\"${y+3}\" r=\"2.6\" fill=\"#d7ecfa\" opacity=\"${o.toFixed(2)}\"/>`}\nfunction figure(P){",1)
 from patch2 import patch_js
 js=patch_js(js)
+js=re.sub(r'(arm\(124,306,[^)]*?pal\.jarm,(?:0|1)),1\)',r'\1,pal.watch?1:0)',js)
+js=js.replace('yuki:{jacket:','yuki:{watch:true,jacket:',1)
 # --- 場面のロジック ---
 logic='''
 const SCH=%SCH%;

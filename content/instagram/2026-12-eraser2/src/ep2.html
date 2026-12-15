@@ -138,7 +138,7 @@ const PAL={
  bg1:{jacket:'#8a95a3',jd:'#7a8593',jarm:'#848f9d',jarm2:'#8a95a3',hood:'#cfd3d8',pants:'#4a505b',pants2:'#505662',hair:'#2a2a30',hairHi:'#555',shoe:'#ddd',rim:false,hairv:'a'},
  bg2:{jacket:'#a79a8a',jd:'#92867a',jarm:'#9d9183',jarm2:'#a79a8a',hood:'#e3dcd0',pants:'#5b5448',pants2:'#615a4e',hair:'#5a4636',hairHi:'#8a7058',shoe:'#ddd',rim:false,hairv:'b'},
  riku:{jacket:'#33445a',jd:'#26344a',jarm:'#2f4056',jarm2:'#37495f',hood:'#8c95a3',pants:'#2c3646',pants2:'#303b4c',hair:'#17181d',hairHi:'#3a3f4a',shoe:'#e8e9ec',rim:true,hairv:'a'},
- yuki:{jacket:'#5b6b4e',jd:'#47563d',jarm:'#566647',jarm2:'#5f6f51',hood:'#d9dde2',pants:'#3b3f48',pants2:'#40454f',hair:'#4a3426',hairHi:'#7a5a44',shoe:'#e8e9ec',rim:false,hairv:'b'}
+ yuki:{watch:true,jacket:'#5b6b4e',jd:'#47563d',jarm:'#566647',jarm2:'#5f6f51',hood:'#d9dde2',pants:'#3b3f48',pants2:'#40454f',hair:'#4a3426',hairHi:'#7a5a44',shoe:'#e8e9ec',rim:false,hairv:'b'}
 };
 const L=(x,y,a,l)=>[x+l*Math.sin(a*Math.PI/180),y+l*Math.cos(a*Math.PI/180)];
 function arm(sx,sy,a1,a2,col,hand,watch){const[ex,ey]=L(sx,sy,a1,50),[hx,hy]=L(ex,ey,a1+a2,46);let s=`<polyline points="${sx},${sy} ${ex},${ey} ${hx},${hy}" fill="none" stroke="${col}" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${sx},${sy} ${ex},${ey} ${hx},${hy}" fill="none" stroke="#1b2230" stroke-width="1" stroke-linecap="round" opacity=".0"/>`;
@@ -161,12 +161,12 @@ function figure(P){const pal=PAL[P.who],S=P.s||1,flip=P.flip?-1:1;
  const bodyFill=`<path d="M148 292 L192 292 L196 330 L144 330Z" fill="${pal.hood}" stroke="#1b2230" stroke-width="1.4"/><path d="M124 302 Q150 284 170 290 Q192 284 216 302 L228 424 Q170 442 112 424Z" fill="${pal.jacket}" stroke="#1b2230" stroke-width="1.5"/><path d="M170 290 L168 432" stroke="#1b2230" stroke-width="1.6"/><path d="M140 296 Q150 316 168 322 L168 290Z" fill="${pal.jd}"/><path d="M200 296 Q190 316 172 322 L172 290Z" fill="${pal.jd}"/><path d="M124 302 Q150 284 170 290 Q192 284 216 302 L218 326 Q170 306 122 328Z" fill="${pal.jd}" opacity=".7"/>`;
  let armsBack='',armsFront='';
  if(P.arms==='pocket'){armsFront=`<path d="M124 304 L102 386 L112 424 L140 404 L140 332Z" fill="${pal.jarm}" stroke="#1b2230" stroke-width="1.4"/><path d="M216 304 L238 386 L228 424 L200 404 L200 332Z" fill="${pal.jarm2}" stroke="#1b2230" stroke-width="1.4"/><path d="M118 360 q10 6 22 4 M222 360 q-10 6 -22 4" stroke="#1d2838" stroke-width="1.1" fill="none" opacity=".7"/>`;if(pal.rim)armsFront+=`<path d="M216 304 L238 386 L228 424" stroke="#D9480F" stroke-width="2.4" fill="none" opacity=".6" stroke-linecap="round"/>`}
- else if(P.arms==='cam'){const a=arm(124,306,-5,134.7,pal.jarm,0,1),b=arm(216,306,5,-134.7,pal.jarm2,0);
+ else if(P.arms==='cam'){const a=arm(124,306,-5,134.7,pal.jarm,0,pal.watch?1:0),b=arm(216,306,5,-134.7,pal.jarm2,0);
   const camSvg=`<g transform="translate(170 322)"><rect x="-23" y="-15" width="46" height="30" rx="5" fill="#e9e4d6" stroke="#8d887a" stroke-width="1.3"/><circle cx="7" cy="0" r="9" fill="#222831" stroke="#5b616c" stroke-width="1.3"/><circle cx="5" cy="-2.5" r="2.2" fill="#fff" opacity=".8"/><rect x="-17" y="-11" width="10" height="5" fill="#9aa0aa"/></g>`;
   const hands=`<g stroke="#1b2230" stroke-width="1.3" fill="#ecccab"><ellipse cx="156" cy="328" rx="10" ry="8"/><path d="M149 323 q-3 -9 5 -10" fill="none"/><ellipse cx="184" cy="328" rx="10" ry="8"/><path d="M191 323 q3 -9 -5 -10" fill="none"/></g>`;
   armsFront=a.s+b.s+camSvg+hands}
  else{const w=P.walk!==undefined?Math.sin(P.walk)*12:0;
-  const a=P.arms==='watch'?arm(124,306,-18,112,pal.jarm,1,1):arm(124,306,-6+w,-8,pal.jarm,1,1);
+  const a=P.arms==='watch'?arm(124,306,-18,112,pal.jarm,1,pal.watch?1:0):arm(124,306,-6+w,-8,pal.jarm,1,pal.watch?1:0);
   let b;if(P.arms==='umb'||P.umb)b=arm(216,306,28,-62,pal.jarm2,1);else if(P.arms==='stick')b=arm(216,306,10,-4,pal.jarm2,1);else b=arm(216,306,6-w,-8,pal.jarm2,1);
   armsFront=a.s+b.s;P._hand=b}
  let neck=pal.fem?`<path d="M162 266 L162 294 Q170 301 178 294 L178 266Z" fill="#e3c3a2" stroke="#1b2230" stroke-width="1.3"/><path d="M158 300 L170 306 L182 300 L176 312 L170 308 L164 312Z" fill="#c98a98" stroke="#1b2230" stroke-width="1.1"/>`:`<path d="M158 266 L158 294 Q170 304 182 294 L182 266Z" fill="#d9b594" stroke="#1b2230" stroke-width="1.3"/>`;
