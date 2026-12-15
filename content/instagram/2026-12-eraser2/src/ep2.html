@@ -34,6 +34,8 @@ svg#v{position:absolute;left:0;top:0;display:block}
  <clipPath id="winclip"><rect x="242" y="126" width="112" height="158"/></clipPath>
  <filter id="blur"><feGaussianBlur stdDeviation="3.2"/></filter>
  <filter id="blur2"><feGaussianBlur stdDeviation="1.4"/></filter>
+ <linearGradient id="memBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e8c6"/><stop offset="1" stop-color="#ecd3a0"/></linearGradient>
+ <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#5b3d1e" stop-opacity="0"/><stop offset="1" stop-color="#5b3d1e" stop-opacity=".5"/></radialGradient>
  <radialGradient id="glowg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
  <linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f0"/><stop offset="1" stop-color="#c9d5e0"/></linearGradient>
 </defs>
@@ -52,8 +54,7 @@ svg#v{position:absolute;left:0;top:0;display:block}
   <g id="puddles" opacity=".85"><ellipse cx="305" cy="590" rx="70" ry="9" fill="#bcc5cf"/><ellipse cx="350" cy="655" rx="55" ry="7" fill="#bcc5cf"/><ellipse cx="288" cy="626" rx="40" ry="5" fill="#c6ced7"/></g>
   <g id="ripW2"></g>
   <!-- ベンチ(座面の板の間にすき間) -->
-  <g><rect x="272" y="492" width="108" height="6" fill="#4b525b"/><rect x="272" y="508" width="108" height="6" fill="#4b525b"/><rect x="272" y="522" width="108" height="6" fill="#454c55"/>
-  <rect x="276" y="528" width="5" height="38" fill="#3b424a"/><rect x="371" y="528" width="5" height="38" fill="#3b424a"/><rect x="276" y="494" width="4" height="34" fill="#3b424a"/></g>
+  
   
   <path d="M0 0 H250 V70 L232 84 H0Z" transform="translate(-0 0)" fill="url(#roofg)"/><rect x="-80" y="-80" width="330" height="80" fill="#2e353d"/>
   <rect x="0" y="84" width="250" height="5" fill="#252b32" opacity=".7"/>
@@ -72,7 +73,7 @@ svg#v{position:absolute;left:0;top:0;display:block}
   <g id="charsR"></g>
   <rect x="-80" y="470" width="550" height="260" fill="#8a6f55"/><rect x="-80" y="466" width="550" height="8" fill="#a98763"/>
   <g transform="translate(262 452)"><rect x="-10" y="-20" width="20" height="22" rx="3" fill="#f2efe8" stroke="#8d887a" stroke-width="1.2"/><path d="M10 -14 q9 0 9 8 q0 8 -9 8" fill="none" stroke="#8d887a" stroke-width="2.4"/><ellipse cx="0" cy="-20" rx="10" ry="2.6" fill="#7a5b43"/></g>
-  <g id="camObj" transform="translate(150 415)"><rect x="-22" y="-14" width="44" height="28" rx="5" fill="#e9e4d6" stroke="#8d887a" stroke-width="1.2"/><circle cx="6" cy="0" r="8" fill="#222831" stroke="#5b616c" stroke-width="1.2"/><circle cx="4" cy="-2" r="2" fill="#fff" opacity=".8"/><rect x="-16" y="-10" width="9" height="5" fill="#9aa0aa"/></g>
+
   <g id="photoR" style="display:none"><rect x="-13" y="-16" width="26" height="32" fill="#f7f5f0" stroke="#c9c4b8" stroke-width=".8"/><rect x="-10" y="-13" width="20" height="20" fill="#d9e0e7"/><rect x="-5" y="-4" width="9" height="9" rx="1" fill="#f2efe8" stroke="#8d887a" stroke-width=".6"/></g>
  </g>
  <g id="CL">
@@ -100,6 +101,15 @@ svg#v{position:absolute;left:0;top:0;display:block}
   <rect x="85" y="165" width="220" height="470" rx="30" fill="#0b0d11" stroke="#3d4450" stroke-width="3"/>
   <rect x="94" y="178" width="202" height="444" rx="22" fill="#f4f5f7"/>
  </g>
+</g>
+<g id="MEM" style="display:none;filter:sepia(.55) saturate(1.1) blur(.5px)">
+ <rect width="390" height="693" fill="url(#memBg)"/>
+ <circle cx="300" cy="150" r="120" fill="#fff4d6" opacity=".55"/>
+ <g filter="url(#blur)"><ellipse cx="60" cy="300" rx="90" ry="140" fill="#9db58a"/><ellipse cx="330" cy="280" rx="100" ry="150" fill="#8fae80"/><rect x="-20" y="470" width="430" height="230" fill="#e1d2b0"/></g>
+ <rect x="-20" y="548" width="430" height="150" fill="#d9c8a2" opacity=".8"/>
+ <g id="bokeh"></g>
+ <g id="charsMEM"></g>
+ <rect width="390" height="693" fill="url(#vign)"/>
 </g>
 <g id="flash" style="display:none"><rect width="390" height="693" fill="#fff"/></g>
 <g id="photoI" style="display:none"><rect x="-4" y="-4" width="1" height="1" fill="none"/></g>
@@ -133,7 +143,7 @@ const PAL={
 const L=(x,y,a,l)=>[x+l*Math.sin(a*Math.PI/180),y+l*Math.cos(a*Math.PI/180)];
 function arm(sx,sy,a1,a2,col,hand,watch){const[ex,ey]=L(sx,sy,a1,50),[hx,hy]=L(ex,ey,a1+a2,46);let s=`<polyline points="${sx},${sy} ${ex},${ey} ${hx},${hy}" fill="none" stroke="${col}" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${sx},${sy} ${ex},${ey} ${hx},${hy}" fill="none" stroke="#1b2230" stroke-width="1" stroke-linecap="round" opacity=".0"/>`;
  if(watch){const[wx,wy]=L(ex,ey,a1+a2,30),[wx2,wy2]=L(ex,ey,a1+a2,40);s+=`<line x1="${wx}" y1="${wy}" x2="${wx2}" y2="${wy2}" stroke="#2563EB" stroke-width="14" stroke-linecap="butt"/><circle cx="${(wx+wx2)/2}" cy="${(wy+wy2)/2}" r="4.6" fill="#f4f6fa" stroke="#1b2230" stroke-width="1"/>`}
- s+=`<circle cx="${hx}" cy="${hy}" r="9.5" fill="#ecccab" stroke="#1b2230" stroke-width="1.3"/>`;return {s,hx,hy}}
+ if(hand!==0)s+=`<circle cx="${hx}" cy="${hy}" r="9.5" fill="#ecccab" stroke="#1b2230" stroke-width="1.3"/>`;return {s,hx,hy}}
 function eyeSvg(cx,mode,lx,ly,wide){const iris=`<circle cx="${cx+lx}" cy="${260.5+ly}" r="3.4" fill="#3d2b24"/><circle cx="${cx+lx+1.2}" cy="${259.4+ly}" r="1.1" fill="#fff"/>`;
  if(mode==='closed')return `<path d="M${cx-8} 258 Q${cx} 262 ${cx+8} 258" stroke="#17181d" stroke-width="2.6" fill="none"/>`;
  if(mode==='down')return `<path d="M${cx-8} 258 Q${cx} 252 ${cx+8} 258" stroke="#17181d" stroke-width="2.6" fill="none"/><path d="M${cx-6} 258 Q${cx} 266 ${cx+6} 258Z" fill="#fff"/>${iris}`;
@@ -147,11 +157,14 @@ function figure(P){const pal=PAL[P.who],S=P.s||1,flip=P.flip?-1:1;
   const th=side<0?"M144 428 L142 478 L165 478 L167 440Z":"M171 440 L174 478 L198 478 L196 428Z";const sh=side<0?"M142 476 L139 522 L163 522 L165 476Z":"M174 476 L175 522 L199 522 L198 476Z";const shoe=side<0?"M136 519 q0 -4 6 -4 h22 q4 0 4 5 v7 h-32z":"M172 519 q0 -4 6 -4 h22 q4 0 4 5 v7 h-32z";const kx=side<0?153:186;
   return `<g transform="translate(${dx.toFixed(1)} ${(-lift).toFixed(1)}) rotate(${hipRot.toFixed(1)} ${hx} 430)"><path d="${th}" fill="${pants}" stroke="#1b2230" stroke-width="1.4"/><g transform="rotate(${(-side*knee*.0+knee).toFixed(1)} ${kx} 478)"><path d="${sh}" fill="${pants}" stroke="#1b2230" stroke-width="1.4"/><path d="${shoe}" fill="${pal.shoe}" stroke="#1b2230" stroke-width="1.4"/></g></g>`};
  let legs=legSvg(-1,pal.pants)+legSvg(1,pal.pants2);
- let s=`<ellipse cx="168" cy="532" rx="60" ry="7" fill="#000" opacity=".2"/>`+(P.cut?'':legs);
+ let s=(P.cut?'':`<ellipse cx="168" cy="532" rx="60" ry="7" fill="#000" opacity=".2"/>`+legs);
  const bodyFill=`<path d="M148 292 L192 292 L196 330 L144 330Z" fill="${pal.hood}" stroke="#1b2230" stroke-width="1.4"/><path d="M124 302 Q150 284 170 290 Q192 284 216 302 L228 424 Q170 442 112 424Z" fill="${pal.jacket}" stroke="#1b2230" stroke-width="1.5"/><path d="M170 290 L168 432" stroke="#1b2230" stroke-width="1.6"/><path d="M140 296 Q150 316 168 322 L168 290Z" fill="${pal.jd}"/><path d="M200 296 Q190 316 172 322 L172 290Z" fill="${pal.jd}"/><path d="M124 302 Q150 284 170 290 Q192 284 216 302 L218 326 Q170 306 122 328Z" fill="${pal.jd}" opacity=".7"/>`;
  let armsBack='',armsFront='';
  if(P.arms==='pocket'){armsFront=`<path d="M124 304 L102 386 L112 424 L140 404 L140 332Z" fill="${pal.jarm}" stroke="#1b2230" stroke-width="1.4"/><path d="M216 304 L238 386 L228 424 L200 404 L200 332Z" fill="${pal.jarm2}" stroke="#1b2230" stroke-width="1.4"/><path d="M118 360 q10 6 22 4 M222 360 q-10 6 -22 4" stroke="#1d2838" stroke-width="1.1" fill="none" opacity=".7"/>`;if(pal.rim)armsFront+=`<path d="M216 304 L238 386 L228 424" stroke="#D9480F" stroke-width="2.4" fill="none" opacity=".6" stroke-linecap="round"/>`}
- else if(P.arms==='cam'){const a=arm(124,306,15,120,pal.jarm,1,1),b=arm(216,306,-15,-120,pal.jarm2,1);armsFront=a.s+b.s}
+ else if(P.arms==='cam'){const a=arm(124,306,-5,134.7,pal.jarm,0,1),b=arm(216,306,5,-134.7,pal.jarm2,0);
+  const camSvg=`<g transform="translate(170 322)"><rect x="-23" y="-15" width="46" height="30" rx="5" fill="#e9e4d6" stroke="#8d887a" stroke-width="1.3"/><circle cx="7" cy="0" r="9" fill="#222831" stroke="#5b616c" stroke-width="1.3"/><circle cx="5" cy="-2.5" r="2.2" fill="#fff" opacity=".8"/><rect x="-17" y="-11" width="10" height="5" fill="#9aa0aa"/></g>`;
+  const hands=`<g stroke="#1b2230" stroke-width="1.3" fill="#ecccab"><ellipse cx="156" cy="328" rx="10" ry="8"/><path d="M149 323 q-3 -9 5 -10" fill="none"/><ellipse cx="184" cy="328" rx="10" ry="8"/><path d="M191 323 q3 -9 -5 -10" fill="none"/></g>`;
+  armsFront=a.s+b.s+camSvg+hands}
  else{const w=P.walk!==undefined?Math.sin(P.walk)*12:0;
   const a=P.arms==='watch'?arm(124,306,-18,112,pal.jarm,1,1):arm(124,306,-6+w,-8,pal.jarm,1,1);
   let b;if(P.arms==='umb'||P.umb)b=arm(216,306,28,-62,pal.jarm2,1);else if(P.arms==='stick')b=arm(216,306,10,-4,pal.jarm2,1);else b=arm(216,306,6-w,-8,pal.jarm2,1);
@@ -162,18 +175,19 @@ function figure(P){const pal=PAL[P.who],S=P.s||1,flip=P.flip?-1:1;
  else mouth=mood==='smile'?`<path d="M162 279 Q170 285 178 279" stroke="#8d5d52" stroke-width="2" fill="none"/>`:mood==='neutral'?`<path d="M163 281 L177 281" stroke="#8d5d52" stroke-width="2" fill="none"/>`:`<path d="M162 281 Q170 277 178 282" stroke="#8d5d52" stroke-width="2" fill="none"/>`;
  const brow={sad:['M147 250 L164 245','M193 250 L176 245'],neutral:['M147 247 L164 246','M193 247 L176 246'],up:['M147 244 L164 240','M193 244 L176 240'],furrow:['M147 245 L164 249','M193 245 L176 249']}[P.brow||'sad'];
  const em=P.blink?'closed':(P.eyes||'down');
- const hair=pal.hairv==='c'?`<path d="M131 278 Q115 196 170 185 Q225 196 209 278 Q206 270 202 260 Q204 240 200 233 Q186 224 170 229 Q152 226 142 235 Q137 243 138 260 Q134 270 131 278Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round"/><path d="M146 205 Q168 191 194 203" stroke="${pal.hairHi}" stroke-width="2.4" fill="none" opacity=".8" stroke-linecap="round"/><path d="M139 248 Q137 262 134 274 M201 248 Q203 262 206 274" stroke="${pal.hairHi}" stroke-width="1.4" fill="none" opacity=".5"/>`:pal.hairv==='a'?`<path d="M141 238 Q134 226 136 212 Q141 193 170 192 Q199 193 204 212 Q206 226 201 246 Q199 254 194 251 Q186 245 176 243 Q166 240 156 238 Q148 236 141 238Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round"/><path d="M162 196 Q156 214 160 232 M178 194 Q176 214 183 234 M146 206 Q143 222 148 236 M194 202 Q202 218 196 236" stroke="${pal.hairHi}" stroke-width="1.5" fill="none" opacity=".45" stroke-linecap="round"/><path d="M142 208 Q160 193 192 200" stroke="${pal.hairHi}" stroke-width="2.2" fill="none" opacity=".75" stroke-linecap="round"/>`
+ const hairBack=pal.hairv==='c'?`<path d="M133 236 Q124 300 134 318 L206 318 Q216 300 207 236 Q170 262 133 236Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round"/>`:'';
+ const hair=pal.hairv==='c'?`<path d="M139 244 Q128 198 172 186 Q215 190 205 244 Q203 230 196 224 Q184 218 170 226 Q156 232 146 252 Q142 256 139 244Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round"/><path d="M139 242 Q134 270 140 296 L148 296 Q144 270 148 244Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.2"/><path d="M201 242 Q206 270 200 296 L192 296 Q196 270 192 244Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.2"/><path d="M148 206 Q168 192 192 202" stroke="${pal.hairHi}" stroke-width="2.4" fill="none" opacity=".8" stroke-linecap="round"/>`:pal.hairv==='a'?`<path d="M141 238 Q134 226 136 212 Q141 193 170 192 Q199 193 204 212 Q206 226 201 246 Q199 254 194 251 Q186 245 176 243 Q166 240 156 238 Q148 236 141 238Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round"/><path d="M162 196 Q156 214 160 232 M178 194 Q176 214 183 234 M146 206 Q143 222 148 236 M194 202 Q202 218 196 236" stroke="${pal.hairHi}" stroke-width="1.5" fill="none" opacity=".45" stroke-linecap="round"/><path d="M142 208 Q160 193 192 200" stroke="${pal.hairHi}" stroke-width="2.2" fill="none" opacity=".75" stroke-linecap="round"/>`
   :`<path d="M139 240 Q131 218 138 206 Q148 189 172 189 Q197 190 205 208 Q209 222 202 240 Q199 230 191 224 Q178 216 162 222 Q148 226 141 244Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round"/><path d="M172 191 Q166 206 154 218" stroke="${pal.hairHi}" stroke-width="1.8" fill="none" opacity=".55" stroke-linecap="round"/><path d="M146 206 Q162 193 190 201" stroke="${pal.hairHi}" stroke-width="2.4" fill="none" opacity=".85" stroke-linecap="round"/><path d="M184 196 Q192 206 190 218" stroke="${pal.hairHi}" stroke-width="1.5" fill="none" opacity=".45" stroke-linecap="round"/>`;
  const drops=P.wet===false?'':`<path d="M150 268 q-2.6 6 0 10 q2.6 -4 0 -10z" fill="#d7e6f3" stroke="#8aa6bd" stroke-width=".8" opacity=".9"/>`;
- let head=`<g transform="translate(${P.hx||0} ${(P.hy||0)+nodY}) rotate(${(P.tilt||0)+nod} 170 292)"><ellipse cx="141" cy="252" rx="4.5" ry="8" fill="#e0bd9b" stroke="#1b2230" stroke-width="1.3"/><path d="M141 242 Q139 280 170 292 Q201 280 199 242 Q199 208 170 206 Q141 208 141 242Z" fill="#ecccab" stroke="#1b2230" stroke-width="1.5"/><path d="M141 242 Q139 280 170 292 Q158 276 156 250 Q150 232 150 214 Q141 224 141 242Z" fill="#c9a483" opacity=".5"/>${hair}<path d="${brow[0]}" stroke="${pal.hair}" stroke-width="2.4" fill="none"/><path d="${brow[1]}" stroke="${pal.hair}" stroke-width="2.4" fill="none"/>${eyeSvg(157,em,(P.lx||0)+sx,P.ly||0)}${eyeSvg(183,em,(P.lx||0)+sx,P.ly||0)}<path d="M170 262 q-2 8 1 10" stroke="#b58d70" stroke-width="1.4" fill="none"/>${mouth}${drops}${P.tear!==undefined?tearSvg(P.tear):''}</g>`;
+ let head=`<g transform="translate(${P.hx||0} ${(P.hy||0)+nodY}) rotate(${(P.tilt||0)+nod} 170 292)">${hairBack}<ellipse cx="141" cy="252" rx="4.5" ry="8" fill="#e0bd9b" stroke="#1b2230" stroke-width="1.3"/><path d="M141 242 Q139 280 170 292 Q201 280 199 242 Q199 208 170 206 Q141 208 141 242Z" fill="#ecccab" stroke="#1b2230" stroke-width="1.5"/><path d="M141 242 Q139 280 170 292 Q158 276 156 250 Q150 232 150 214 Q141 224 141 242Z" fill="#c9a483" opacity=".5"/>${hair}<path d="${brow[0]}" stroke="${pal.hair}" stroke-width="2.4" fill="none"/><path d="${brow[1]}" stroke="${pal.hair}" stroke-width="2.4" fill="none"/>${eyeSvg(157,em,(P.lx||0)+sx,P.ly||0)}${eyeSvg(183,em,(P.lx||0)+sx,P.ly||0)}<path d="M170 262 q-2 8 1 10" stroke="#b58d70" stroke-width="1.4" fill="none"/>${mouth}${drops}${P.tear!==undefined?tearSvg(P.tear):''}</g>`;
  let umb='';if(P.umbOpen!==undefined&&P._hand&&P.umbOpen>0){const h=P._hand,k=P.umbOpen;umb=`<g><line x1="${h.hx}" y1="${h.hy}" x2="${h.hx}" y2="168" stroke="#2a2f38" stroke-width="3" stroke-linecap="round"/><path d="M${h.hx-152*k} 172 Q${h.hx} ${168-132*k} ${h.hx+152*k} 172 Q${h.hx+114*k} 160 ${h.hx+76*k} 172 Q${h.hx+38*k} 160 ${h.hx} 172 Q${h.hx-38*k} 160 ${h.hx-76*k} 172 Q${h.hx-114*k} 160 ${h.hx-152*k} 172Z" fill="#b4707e" stroke="#1b2230" stroke-width="1.6"/><path d="M${h.hx-152*k} 172 Q${h.hx-114*k} 160 ${h.hx-76*k} 172 M${h.hx-38*k} 172 Q${h.hx} 160 ${h.hx+38*k} 172 M${h.hx+76*k} 172 Q${h.hx+114*k} 160 ${h.hx+152*k} 172" fill="none" stroke="#e8c9cf" stroke-width="2.2" opacity=".8"/></g>`}
  if(P.arms==='stick'&&P._hand){const h=P._hand;umb=`<line x1="${h.hx}" y1="${h.hy+4}" x2="${h.hx+6}" y2="${h.hy+70}" stroke="#2a2f38" stroke-width="4" stroke-linecap="round"/>`}
  return `<g opacity="${P.op===undefined?1:P.op}" transform="translate(${P.x+sway*S} ${P.y+bounce}) scale(${flip*S} ${S}) translate(-170 -522)"><g transform="translate(0 ${br}) rotate(${lean.toFixed(2)} 170 500)">${s}${bodyFill}${armsFront}${neck}${head}${umb}</g></g>`}
 
-const SCH={"flash1": 3.0, "th1": 4.6, "s1_end": 7.073333333333333, "s2": 7.073333333333333, "yuki_enter0": 7.273333333333333, "yuki_enter1": 9.673333333333334, "y1": 10.073333333333334, "r1": 12.575333333333335, "y2": 15.233333333333334, "r2": 20.453333333333333, "r3": 21.854, "flash2": 24.862, "th2": 27.761999999999997, "photo_in0": 25.862, "photo_in1": 27.561999999999998, "s2_end": 29.487333333333332, "s5": 29.487333333333332, "k1": 31.787333333333333, "th3": 35.75933333333333, "s5_end": 38.602, "s6": 38.602, "s6_end": 42.802, "s7": 42.802, "th4": 47.002, "s7_end": 50.88733333333334, "end": 50.88733333333334, "total": 54.287333333333336, "dur": {"th1": 1.1733333333333333, "y1": 1.952, "r1": 2.208, "y2": 4.32, "r2": 0.6506666666666666, "r3": 2.208, "th2": 0.7253333333333334, "k1": 3.072, "th3": 1.6426666666666667, "th4": 2.485333333333333}};
+const SCH={"flash1": 3.0, "th1": 4.6, "s1_end": 7.073333333333333, "s2": 7.073333333333333, "yuki_enter0": 7.273333333333333, "yuki_enter1": 9.673333333333334, "y1": 10.073333333333334, "r1": 12.575333333333335, "y2": 15.692, "r2": 20.912, "r3": 22.312666666666665, "flash2": 25.320666666666664, "mem0": 26.620666666666665, "mem1": 30.220666666666666, "photo_in0": 30.320666666666664, "photo_in1": 32.02066666666666, "th2": 32.220666666666666, "s2_end": 33.946, "s5": 33.946, "k1": 36.245999999999995, "th3": 40.217999999999996, "s5_end": 43.06066666666666, "s6": 43.06066666666666, "s6_end": 47.260666666666665, "s7": 47.260666666666665, "th4": 51.46066666666667, "s7_end": 55.346, "end": 55.346, "total": 58.745999999999995, "dur": {"th1": 1.1733333333333333, "y1": 1.952, "r1": 2.6666666666666665, "y2": 4.32, "r2": 0.6506666666666666, "r3": 2.208, "th2": 0.7253333333333334, "k1": 3.072, "th3": 1.6426666666666667, "th4": 2.485333333333333}};
 const D=SCH.dur;
 const NM={riku:['りく','#4a6fa5'],yuki:['ゆうき','#5b7a4e'],kana:['かなで','#8b6aa0']};
-const LINES=[['th1','yuki','…ただのカメラじゃん','th'],['y1','yuki','昨日さ、なんか変だったろ','say'],['r1','riku','…ごめん。変なこと聞いた','say'],['y2','yuki','昨日、これ拾ってさ。記念に1枚、撮っていい？','say'],['r2','riku','…いいよ','say'],['r3','riku','また今度、ちゃんと話そう','say'],['th2','yuki','…りく？','th'],['k1','kana','…あれ。なんで私、泣いてるんだろ','say'],['th3','yuki','…おれが、消した？','th'],['th4','yuki','…最初から、いなかったことになってる','th']];
+const LINES=[['th1','yuki','…ただのカメラじゃん','th'],['y1','yuki','昨日さ、なんか変だったろ','say'],['r1','riku','…いや。ちょっと、疲れててさ','say'],['y2','yuki','昨日、これ拾ってさ。<br>記念に1枚、撮っていい？','say'],['r2','riku','…いいよ','say'],['r3','riku','また今度、ちゃんと話そう','say'],['th2','yuki','…りく？','th'],['k1','kana','…あれ。なんで私、泣いてるんだろ','say'],['th3','yuki','…おれが、消した？','th'],['th4','yuki','…最初から、いなかったことになってる','th']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const show=(id)=>{['cam','R','CL','EN','PH'].forEach(x=>{});};
 const GROUPS=['W2','R','CL','EN','PH'];
@@ -186,37 +200,41 @@ function sceneR(t){only('R');
  document.getElementById('charsR').innerHTML=ch;
  // 写真が出て机に落ちる
  const ph=document.getElementById('photoR');const p0=SCH.flash1+.35,p1=SCH.flash1+1.4;
- if(t>=p0){ph.style.display='block';const k=clamp((t-p0)/(p1-p0));const y=kf(t,[[p0,430],[p0+.4,448],[p1,470]]);ph.setAttribute('transform',`translate(${160+k*40} ${y}) rotate(${-12+k*20})`)}else ph.style.display='none';
- document.getElementById('camObj').style.display='block';
- return {x:195,y:400,z:kf(t,[[0,1.0],[SCH.s1_end,1.1]])}}
+ if(t>=p0){ph.style.display='block';const k=clamp((t-p0)/(p1-p0));const y=kf(t,[[p0,430],[p0+.4,448],[p1,470]]);ph.setAttribute('transform',`translate(${160+k*40} ${y-4}) rotate(${-12+k*20})`)}else ph.style.display='none';
+  return {x:195,y:400,z:kf(t,[[0,1.0],[SCH.s1_end,1.1]])}}
 function sceneW(t){only('W2');document.getElementById('W2').style.display='block';
- ripples('ripW2',t,[[300,588,12],[325,596,7],[350,654,10],[290,626,8],[270,640,9]]);
+ ripples('ripW2',t,[[120,600,12],[150,610,7],[60,650,10]]);
  const walkEnd=SCH.yuki_enter1,walkStart=SCH.yuki_enter0;
  let yx=150,ywalk;if(t<walkEnd){yx=kf(t,[[walkStart,-70],[walkEnd,150]]);ywalk=(t>walkStart)?(t-walkStart)*10:undefined}
  const camUp=t>=SCH.y2-.2;
  const gone=clamp((t-SCH.flash2)/.55);
- const rk=figure({who:'riku',x:300,y:522,s:1,arms:'pocket',flip:true,t,mouth:Math.max(speak('riku',t),0),mood:t>=SCH.r3?'smile':'sad',eyes:(t>=SCH.r2&&t<SCH.r3)?'closed':'down',lx:0,blink:blinkAt(t,[8.6,14,19]),op:1-gone,brow:'sad'});
- const yk=figure({who:'yuki',x:yx,y:522,s:1,arms:camUp?'cam':'hang',walk:ywalk,t,mouth:speak('yuki',t),mood:t>=SCH.flash2?'neutral':'neutral',eyes:t>=SCH.flash2+.6?'wide':'n',lx:3,ly:0,brow:t>=SCH.flash2+.6?'up':'neutral',wet:false,blink:blinkAt(t,[9,16.5]),tilt:t>=SCH.flash2+.6?-3:0});
- // 通行人(りくが消えた後、遠くを歩く)
- let bgp='';if(t>=SCH.flash2+.8){const u=t-SCH.flash2-.8;
-  bgp+=figure({who:'bg1',x:430-u*60,y:560,s:.55,arms:'hang',walk:u*8,t,wet:false,eyes:'n'});
-  bgp+=figure({who:'bg2',x:480-u*60,y:560,s:.55,arms:'hang',walk:u*8+1,t,wet:false,eyes:'n'})}
- document.getElementById('bgpeople').innerHTML=bgp;
- // りくが光に包まれて消える
- const glow=(t>=SCH.flash2&&t<SCH.flash2+1.0)?`<ellipse cx="300" cy="400" rx="${60+70*clamp((t-SCH.flash2)/.5)}" ry="${120+110*clamp((t-SCH.flash2)/.5)}" fill="url(#glowg)" opacity="${(1-clamp((t-SCH.flash2)/1.0))}"/>`:'';
- document.getElementById('charsW2').innerHTML=glow+rk+yk;
- // カメラ(手に持つ)
- let cobj='';if(camUp)cobj=`<g transform="translate(${yx} 321)"><rect x="-22" y="-14" width="44" height="28" rx="5" fill="#e9e4d6" stroke="#8d887a" stroke-width="1.2"/><circle cx="6" cy="0" r="8" fill="#222831" stroke="#5b616c" stroke-width="1.2"/><circle cx="4" cy="-2" r="2" fill="#fff" opacity=".8"/></g>`;
- document.getElementById('charsW2').insertAdjacentHTML('beforeend',cobj);
- // 写真が出る
- const pf=SCH.flash2+.35;if(t>=pf&&t<SCH.photo_in0+.4){const k=clamp((t-pf)/.6);document.getElementById('charsW2').insertAdjacentHTML('beforeend',`<g transform="translate(${yx+6} ${340+k*60}) rotate(${-8+k*10})"><rect x="-13" y="-16" width="26" height="32" fill="#f7f5f0" stroke="#c9c4b8" stroke-width=".8"/><rect x="-10" y="-13" width="20" height="20" fill="#d9e0e7"/></g>`)}
- // カメラワーク
+ const benchBack='<g><rect x="244" y="446" width="112" height="7" fill="#4b525b"/><rect x="244" y="460" width="112" height="7" fill="#4b525b"/><rect x="250" y="446" width="5" height="62" fill="#3b424a"/><rect x="345" y="446" width="5" height="62" fill="#3b424a"/></g>';
+ const benchSeat='<g><rect x="238" y="504" width="124" height="9" fill="#4b525b"/><rect x="238" y="515" width="124" height="8" fill="#454c55"/><rect x="246" y="523" width="5" height="44" fill="#3b424a"/><rect x="349" y="523" width="5" height="44" fill="#3b424a"/></g>';
+ const shins='<rect x="272" y="523" width="22" height="42" fill="#2c3646"/><rect x="306" y="523" width="22" height="42" fill="#303b4c"/><path d="M268 562 q0 -4 6 -4 h22 q4 0 4 5 v7 h-32z" fill="#e8e9ec" stroke="#1b2230" stroke-width="1.3"/><path d="M302 562 q0 -4 6 -4 h22 q4 0 4 5 v7 h-32z" fill="#e8e9ec" stroke="#1b2230" stroke-width="1.3"/>';
+ const rk=figure({who:'riku',x:300,y:590,s:1,arms:'pocket',cut:true,flip:true,t,mouth:speak('riku',t),mood:t>=SCH.r3?'smile':'sad',eyes:(t>=SCH.r2&&t<SCH.r3)?'closed':'down',lx:0,blink:blinkAt(t,[8.6,14,19]),brow:'sad'});
+ const yk=figure({who:'yuki',x:yx,y:548,s:1.03,arms:camUp?'cam':'hang',walk:ywalk,t,mouth:speak('yuki',t),mood:'neutral',eyes:t>=SCH.flash2+.6?'wide':'n',lx:3,ly:0,brow:t>=SCH.flash2+.6?'up':'neutral',wet:false,blink:blinkAt(t,[9,16.5]),tilt:t>=SCH.flash2+.6?-3:0});
+ const glow=(t>=SCH.flash2&&t<SCH.flash2+1.0)?`<ellipse cx="300" cy="420" rx="${60+70*clamp((t-SCH.flash2)/.5)}" ry="${120+110*clamp((t-SCH.flash2)/.5)}" fill="url(#glowg)" opacity="${(1-clamp((t-SCH.flash2)/1.0))}"/>`:'';
+ const riku=`<g opacity="${(1-gone).toFixed(3)}">${rk}${shins}</g>`;
+ document.getElementById('charsW2').innerHTML=benchBack+glow+riku+benchSeat+yk;
+ const pf=SCH.flash2+.35;if(t>=pf&&t<SCH.photo_in0+.4){const k=clamp((t-pf)/.6);document.getElementById('charsW2').insertAdjacentHTML('beforeend',`<g transform="translate(${yx+8} ${352+k*56}) rotate(${-8+k*10})"><rect x="-13" y="-16" width="26" height="32" fill="#f7f5f0" stroke="#c9c4b8" stroke-width=".8"/><rect x="-10" y="-13" width="20" height="20" fill="#d9e0e7"/></g>`)}
  let c;
- if(t<SCH.y2-1)c={x:kf(t,[[SCH.s2,195],[SCH.y1,175]]),y:340,z:1.0};
- else if(t<SCH.r2)c={x:230,y:340,z:kf(t,[[SCH.y2-1,1.0],[SCH.y2+1,1.12]])};
- else if(t<SCH.flash2+.3)c={x:kf(t,[[SCH.r2,260],[SCH.r2+.8,296]]),y:330,z:kf(t,[[SCH.r2,1.15],[SCH.r2+.8,1.6],[SCH.flash2,1.7]])};
- else c={x:kf(t,[[SCH.flash2+.3,260],[SCH.flash2+1.6,200]]),y:340,z:kf(t,[[SCH.flash2+.3,1.5],[SCH.flash2+1.6,1.0]])};
+ if(t<SCH.y2-1)c={x:kf(t,[[SCH.s2,195],[SCH.y1,200]]),y:380,z:1.0};
+ else if(t<SCH.r2)c={x:235,y:380,z:kf(t,[[SCH.y2-1,1.0],[SCH.y2+1,1.1]])};
+ else if(t<SCH.flash2+.3)c={x:kf(t,[[SCH.r2,260],[SCH.r2+.8,296]]),y:400,z:kf(t,[[SCH.r2,1.15],[SCH.r2+.8,1.55],[SCH.flash2,1.65]])};
+ else c={x:kf(t,[[SCH.flash2+.3,260],[SCH.flash2+1.2,200]]),y:380,z:kf(t,[[SCH.flash2+.3,1.5],[SCH.flash2+1.2,1.05]])};
  return c}
+function sceneMem(t){
+ const g=document.getElementById('MEM');const u=t-SCH.mem0,d=SCH.mem1-SCH.mem0;
+ if(u<0||u>d){g.style.display='none';return}
+ const fi=clamp(u/.7),fo=clamp((d-u)/.7);g.style.display='block';g.setAttribute('opacity',Math.min(fi,fo).toFixed(3));
+ const gone=clamp((u-1.9)/.9);
+ const walk=u*8;
+ const y1=figure({who:'yuki',x:130,y:640,s:1.0,arms:'hang',walk,t,mood:gone>0.5?'neutral':'smile',eyes:'n',lx:gone>0?3:2,ly:0,brow:'neutral',mouth:gone>0?0:.4+.4*Math.abs(Math.sin(t*9)),wet:false,tilt:2});
+ const r1=figure({who:'riku',x:262,y:640,s:1.0,arms:'hang',walk:walk+.5,t,mood:'smile',eyes:'n',lx:-2,ly:0,brow:'neutral',mouth:gone>0?0:.35+.35*Math.abs(Math.sin(t*8+1)),wet:false,op:1-gone,tilt:-2});
+ const rglow=gone>0?`<ellipse cx="262" cy="500" rx="${50+30*gone}" ry="${110+30*gone}" fill="url(#glowg)" opacity="${(Math.sin(Math.PI*gone)*.9).toFixed(3)}"/>`:'';
+ document.getElementById('charsMEM').innerHTML=y1+rglow+r1;
+ let bk='';for(let i=0;i<9;i++){const bx=(i*57+u*10)%420-15,by=120+((i*83)%360),br=10+((i*13)%22);bk+=`<circle cx="${bx}" cy="${by}" r="${br}" fill="#fff4d6" opacity="${(.18+.1*Math.sin(u*1.5+i)).toFixed(3)}"/>`}
+ document.getElementById('bokeh').innerHTML=bk}
 function scenePhoto(t){
  const g=document.getElementById('photoI');const a=t>=SCH.photo_in0&&t<SCH.photo_in1;
  if(!a){g.style.display='none';return}
@@ -253,7 +271,7 @@ window.render=(t)=>{
  // 光(シャッター)
  const fl=document.getElementById('flash');const f1=t>=SCH.flash1&&t<SCH.flash1+.22,f2=t>=SCH.flash2&&t<SCH.flash2+.3;
  fl.style.display=(f1||f2)?'block':'none';fl.setAttribute('opacity',f1?(1-(t-SCH.flash1)/.22):(f2?(1-(t-SCH.flash2)/.3):0));
- scenePhoto(t);
+ scenePhoto(t);sceneMem(t);
  // 字幕
  const sub=document.getElementById('sub');const l=LINES.find(x=>t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]+.15);
  if(l&&t<SCH.end){const[n,col]=NM[l[1]];const th=l[3]==='th';sub.style.display='block';sub.innerHTML=`<div class="box"><div class="by"><i style="background:${col}"></i>${n}${th?'の心の声':''}</div><div class="tx ${th?'th':''}">${l[2]}</div></div>`;sub.style.opacity=clamp((t-SCH[l[0]])/.15)}else sub.style.display='none';

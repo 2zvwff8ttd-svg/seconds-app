@@ -4,12 +4,13 @@ e=open('ep1.html').read()
 head=e[:e.index('<svg id="v"')]
 defs=e[e.index('<defs>'):e.index('</defs>')]
 # 追加グラデーション
-defs=defs.replace('</defs>','')+' <radialGradient id="glowg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>\n <linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f0"/><stop offset="1" stop-color="#c9d5e0"/></linearGradient>\n'
+defs=defs.replace('</defs>','')+' <linearGradient id="memBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e8c6"/><stop offset="1" stop-color="#ecd3a0"/></linearGradient>\n <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#5b3d1e" stop-opacity="0"/><stop offset="1" stop-color="#5b3d1e" stop-opacity=".5"/></radialGradient>\n <radialGradient id="glowg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>\n <linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f0"/><stop offset="1" stop-color="#c9d5e0"/></linearGradient>\n'
 # 歩道(W)の背景を昼用に流用
 W=e[e.index('<g id="W">'):e.index('<!-- ===== 帰り道')]
 W=W.replace('id="W"','id="W2"').replace('id="ripW"','id="ripW2"').replace('id="charsW"','id="charsW2"')
 W=re.sub(r'<g id="paper">.*?</g>','',W,flags=re.S)
 W=re.sub(r'<g id="curtain"[^>]*></g>','',W); W=re.sub(r'<g id="rainW"[^>]*></g>','',W)
+W=re.sub(r'<g><rect x="272" y="492".*?</g>','',W,count=1,flags=re.S)
 W=W.replace('<g id="charsW2"></g>','<g id="bgpeople" filter="url(#blur2)"></g><g id="charsW2"></g>')
 W=W.replace('</g>\n ','</g>\n ',1)
 svg_body='''<g style="display:none"><g id="rainW"></g><g id="rainP"></g><g id="winrain"></g><g id="curtain"></g></g>
@@ -25,7 +26,7 @@ svg_body='''<g style="display:none"><g id="rainW"></g><g id="rainP"></g><g id="w
   <g id="charsR"></g>
   <rect x="-80" y="470" width="550" height="260" fill="#8a6f55"/><rect x="-80" y="466" width="550" height="8" fill="#a98763"/>
   <g transform="translate(262 452)"><rect x="-10" y="-20" width="20" height="22" rx="3" fill="#f2efe8" stroke="#8d887a" stroke-width="1.2"/><path d="M10 -14 q9 0 9 8 q0 8 -9 8" fill="none" stroke="#8d887a" stroke-width="2.4"/><ellipse cx="0" cy="-20" rx="10" ry="2.6" fill="#7a5b43"/></g>
-  <g id="camObj" transform="translate(150 415)"><rect x="-22" y="-14" width="44" height="28" rx="5" fill="#e9e4d6" stroke="#8d887a" stroke-width="1.2"/><circle cx="6" cy="0" r="8" fill="#222831" stroke="#5b616c" stroke-width="1.2"/><circle cx="4" cy="-2" r="2" fill="#fff" opacity=".8"/><rect x="-16" y="-10" width="9" height="5" fill="#9aa0aa"/></g>
+
   <g id="photoR" style="display:none"><rect x="-13" y="-16" width="26" height="32" fill="#f7f5f0" stroke="#c9c4b8" stroke-width=".8"/><rect x="-10" y="-13" width="20" height="20" fill="#d9e0e7"/><rect x="-5" y="-4" width="9" height="9" rx="1" fill="#f2efe8" stroke="#8d887a" stroke-width=".6"/></g>
  </g>
  <g id="CL">
@@ -54,6 +55,15 @@ svg_body='''<g style="display:none"><g id="rainW"></g><g id="rainP"></g><g id="w
   <rect x="94" y="178" width="202" height="444" rx="22" fill="#f4f5f7"/>
  </g>
 </g>
+<g id="MEM" style="display:none;filter:sepia(.55) saturate(1.1) blur(.5px)">
+ <rect width="390" height="693" fill="url(#memBg)"/>
+ <circle cx="300" cy="150" r="120" fill="#fff4d6" opacity=".55"/>
+ <g filter="url(#blur)"><ellipse cx="60" cy="300" rx="90" ry="140" fill="#9db58a"/><ellipse cx="330" cy="280" rx="100" ry="150" fill="#8fae80"/><rect x="-20" y="470" width="430" height="230" fill="#e1d2b0"/></g>
+ <rect x="-20" y="548" width="430" height="150" fill="#d9c8a2" opacity=".8"/>
+ <g id="bokeh"></g>
+ <g id="charsMEM"></g>
+ <rect width="390" height="693" fill="url(#vign)"/>
+</g>
 <g id="flash" style="display:none"><rect width="390" height="693" fill="#fff"/></g>
 <g id="photoI" style="display:none"><rect x="-4" y="-4" width="1" height="1" fill="none"/></g>
 <rect id="dim" width="390" height="693" fill="#5d7189" opacity=".0"/>
@@ -72,12 +82,14 @@ js=js.replace("\n else{const w=P.walk","\n else if(P.arms==='cam'){const a=arm(1
 js=js.replace("return `<g transform=\"translate(${P.x+sway*S}","return `<g opacity=\"${P.op===undefined?1:P.op}\" transform=\"translate(${P.x+sway*S}")
 js=js.replace("${mouth}${drops}</g>`;","${mouth}${drops}${P.tear!==undefined?tearSvg(P.tear):''}</g>`;")
 js=js.replace("function figure(P){","function tearSvg(u){const y=264+((u*60)%26);const o=Math.min(1,u*3);return `<path d=\"M156 263 Q153 273 156 285\" stroke=\"#bfe0f5\" stroke-width=\"2\" fill=\"none\" opacity=\"${(.85*o).toFixed(2)}\"/><path d=\"M184 263 Q187 273 184 285\" stroke=\"#bfe0f5\" stroke-width=\"2\" fill=\"none\" opacity=\"${(.85*o).toFixed(2)}\"/><circle cx=\"155\" cy=\"${y}\" r=\"2.6\" fill=\"#d7ecfa\" opacity=\"${o.toFixed(2)}\"/><circle cx=\"185\" cy=\"${y+3}\" r=\"2.6\" fill=\"#d7ecfa\" opacity=\"${o.toFixed(2)}\"/>`}\nfunction figure(P){",1)
+from patch2 import patch_js
+js=patch_js(js)
 # --- 場面のロジック ---
 logic='''
 const SCH=%SCH%;
 const D=SCH.dur;
 const NM={riku:['りく','#4a6fa5'],yuki:['ゆうき','#5b7a4e'],kana:['かなで','#8b6aa0']};
-const LINES=[['th1','yuki','…ただのカメラじゃん','th'],['y1','yuki','昨日さ、なんか変だったろ','say'],['r1','riku','…ごめん。変なこと聞いた','say'],['y2','yuki','昨日、これ拾ってさ。記念に1枚、撮っていい？','say'],['r2','riku','…いいよ','say'],['r3','riku','また今度、ちゃんと話そう','say'],['th2','yuki','…りく？','th'],['k1','kana','…あれ。なんで私、泣いてるんだろ','say'],['th3','yuki','…おれが、消した？','th'],['th4','yuki','…最初から、いなかったことになってる','th']];
+const LINES=[['th1','yuki','…ただのカメラじゃん','th'],['y1','yuki','昨日さ、なんか変だったろ','say'],['r1','riku','…いや。ちょっと、疲れててさ','say'],['y2','yuki','昨日、これ拾ってさ。<br>記念に1枚、撮っていい？','say'],['r2','riku','…いいよ','say'],['r3','riku','また今度、ちゃんと話そう','say'],['th2','yuki','…りく？','th'],['k1','kana','…あれ。なんで私、泣いてるんだろ','say'],['th3','yuki','…おれが、消した？','th'],['th4','yuki','…最初から、いなかったことになってる','th']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const show=(id)=>{['cam','R','CL','EN','PH'].forEach(x=>{});};
 const GROUPS=['W2','R','CL','EN','PH'];
@@ -90,37 +102,41 @@ function sceneR(t){only('R');
  document.getElementById('charsR').innerHTML=ch;
  // 写真が出て机に落ちる
  const ph=document.getElementById('photoR');const p0=SCH.flash1+.35,p1=SCH.flash1+1.4;
- if(t>=p0){ph.style.display='block';const k=clamp((t-p0)/(p1-p0));const y=kf(t,[[p0,430],[p0+.4,448],[p1,470]]);ph.setAttribute('transform',`translate(${160+k*40} ${y}) rotate(${-12+k*20})`)}else ph.style.display='none';
- document.getElementById('camObj').style.display='block';
- return {x:195,y:400,z:kf(t,[[0,1.0],[SCH.s1_end,1.1]])}}
+ if(t>=p0){ph.style.display='block';const k=clamp((t-p0)/(p1-p0));const y=kf(t,[[p0,430],[p0+.4,448],[p1,470]]);ph.setAttribute('transform',`translate(${160+k*40} ${y-4}) rotate(${-12+k*20})`)}else ph.style.display='none';
+  return {x:195,y:400,z:kf(t,[[0,1.0],[SCH.s1_end,1.1]])}}
 function sceneW(t){only('W2');document.getElementById('W2').style.display='block';
- ripples('ripW2',t,[[300,588,12],[325,596,7],[350,654,10],[290,626,8],[270,640,9]]);
+ ripples('ripW2',t,[[120,600,12],[150,610,7],[60,650,10]]);
  const walkEnd=SCH.yuki_enter1,walkStart=SCH.yuki_enter0;
  let yx=150,ywalk;if(t<walkEnd){yx=kf(t,[[walkStart,-70],[walkEnd,150]]);ywalk=(t>walkStart)?(t-walkStart)*10:undefined}
  const camUp=t>=SCH.y2-.2;
  const gone=clamp((t-SCH.flash2)/.55);
- const rk=figure({who:'riku',x:300,y:522,s:1,arms:'pocket',flip:true,t,mouth:Math.max(speak('riku',t),0),mood:t>=SCH.r3?'smile':'sad',eyes:(t>=SCH.r2&&t<SCH.r3)?'closed':'down',lx:0,blink:blinkAt(t,[8.6,14,19]),op:1-gone,brow:'sad'});
- const yk=figure({who:'yuki',x:yx,y:522,s:1,arms:camUp?'cam':'hang',walk:ywalk,t,mouth:speak('yuki',t),mood:t>=SCH.flash2?'neutral':'neutral',eyes:t>=SCH.flash2+.6?'wide':'n',lx:3,ly:0,brow:t>=SCH.flash2+.6?'up':'neutral',wet:false,blink:blinkAt(t,[9,16.5]),tilt:t>=SCH.flash2+.6?-3:0});
- // 通行人(りくが消えた後、遠くを歩く)
- let bgp='';if(t>=SCH.flash2+.8){const u=t-SCH.flash2-.8;
-  bgp+=figure({who:'bg1',x:430-u*60,y:560,s:.55,arms:'hang',walk:u*8,t,wet:false,eyes:'n'});
-  bgp+=figure({who:'bg2',x:480-u*60,y:560,s:.55,arms:'hang',walk:u*8+1,t,wet:false,eyes:'n'})}
- document.getElementById('bgpeople').innerHTML=bgp;
- // りくが光に包まれて消える
- const glow=(t>=SCH.flash2&&t<SCH.flash2+1.0)?`<ellipse cx="300" cy="400" rx="${60+70*clamp((t-SCH.flash2)/.5)}" ry="${120+110*clamp((t-SCH.flash2)/.5)}" fill="url(#glowg)" opacity="${(1-clamp((t-SCH.flash2)/1.0))}"/>`:'';
- document.getElementById('charsW2').innerHTML=glow+rk+yk;
- // カメラ(手に持つ)
- let cobj='';if(camUp)cobj=`<g transform="translate(${yx} 321)"><rect x="-22" y="-14" width="44" height="28" rx="5" fill="#e9e4d6" stroke="#8d887a" stroke-width="1.2"/><circle cx="6" cy="0" r="8" fill="#222831" stroke="#5b616c" stroke-width="1.2"/><circle cx="4" cy="-2" r="2" fill="#fff" opacity=".8"/></g>`;
- document.getElementById('charsW2').insertAdjacentHTML('beforeend',cobj);
- // 写真が出る
- const pf=SCH.flash2+.35;if(t>=pf&&t<SCH.photo_in0+.4){const k=clamp((t-pf)/.6);document.getElementById('charsW2').insertAdjacentHTML('beforeend',`<g transform="translate(${yx+6} ${340+k*60}) rotate(${-8+k*10})"><rect x="-13" y="-16" width="26" height="32" fill="#f7f5f0" stroke="#c9c4b8" stroke-width=".8"/><rect x="-10" y="-13" width="20" height="20" fill="#d9e0e7"/></g>`)}
- // カメラワーク
+ const benchBack='<g><rect x="244" y="446" width="112" height="7" fill="#4b525b"/><rect x="244" y="460" width="112" height="7" fill="#4b525b"/><rect x="250" y="446" width="5" height="62" fill="#3b424a"/><rect x="345" y="446" width="5" height="62" fill="#3b424a"/></g>';
+ const benchSeat='<g><rect x="238" y="504" width="124" height="9" fill="#4b525b"/><rect x="238" y="515" width="124" height="8" fill="#454c55"/><rect x="246" y="523" width="5" height="44" fill="#3b424a"/><rect x="349" y="523" width="5" height="44" fill="#3b424a"/></g>';
+ const shins='<rect x="272" y="523" width="22" height="42" fill="#2c3646"/><rect x="306" y="523" width="22" height="42" fill="#303b4c"/><path d="M268 562 q0 -4 6 -4 h22 q4 0 4 5 v7 h-32z" fill="#e8e9ec" stroke="#1b2230" stroke-width="1.3"/><path d="M302 562 q0 -4 6 -4 h22 q4 0 4 5 v7 h-32z" fill="#e8e9ec" stroke="#1b2230" stroke-width="1.3"/>';
+ const rk=figure({who:'riku',x:300,y:590,s:1,arms:'pocket',cut:true,flip:true,t,mouth:speak('riku',t),mood:t>=SCH.r3?'smile':'sad',eyes:(t>=SCH.r2&&t<SCH.r3)?'closed':'down',lx:0,blink:blinkAt(t,[8.6,14,19]),brow:'sad'});
+ const yk=figure({who:'yuki',x:yx,y:548,s:1.03,arms:camUp?'cam':'hang',walk:ywalk,t,mouth:speak('yuki',t),mood:'neutral',eyes:t>=SCH.flash2+.6?'wide':'n',lx:3,ly:0,brow:t>=SCH.flash2+.6?'up':'neutral',wet:false,blink:blinkAt(t,[9,16.5]),tilt:t>=SCH.flash2+.6?-3:0});
+ const glow=(t>=SCH.flash2&&t<SCH.flash2+1.0)?`<ellipse cx="300" cy="420" rx="${60+70*clamp((t-SCH.flash2)/.5)}" ry="${120+110*clamp((t-SCH.flash2)/.5)}" fill="url(#glowg)" opacity="${(1-clamp((t-SCH.flash2)/1.0))}"/>`:'';
+ const riku=`<g opacity="${(1-gone).toFixed(3)}">${rk}${shins}</g>`;
+ document.getElementById('charsW2').innerHTML=benchBack+glow+riku+benchSeat+yk;
+ const pf=SCH.flash2+.35;if(t>=pf&&t<SCH.photo_in0+.4){const k=clamp((t-pf)/.6);document.getElementById('charsW2').insertAdjacentHTML('beforeend',`<g transform="translate(${yx+8} ${352+k*56}) rotate(${-8+k*10})"><rect x="-13" y="-16" width="26" height="32" fill="#f7f5f0" stroke="#c9c4b8" stroke-width=".8"/><rect x="-10" y="-13" width="20" height="20" fill="#d9e0e7"/></g>`)}
  let c;
- if(t<SCH.y2-1)c={x:kf(t,[[SCH.s2,195],[SCH.y1,175]]),y:340,z:1.0};
- else if(t<SCH.r2)c={x:230,y:340,z:kf(t,[[SCH.y2-1,1.0],[SCH.y2+1,1.12]])};
- else if(t<SCH.flash2+.3)c={x:kf(t,[[SCH.r2,260],[SCH.r2+.8,296]]),y:330,z:kf(t,[[SCH.r2,1.15],[SCH.r2+.8,1.6],[SCH.flash2,1.7]])};
- else c={x:kf(t,[[SCH.flash2+.3,260],[SCH.flash2+1.6,200]]),y:340,z:kf(t,[[SCH.flash2+.3,1.5],[SCH.flash2+1.6,1.0]])};
+ if(t<SCH.y2-1)c={x:kf(t,[[SCH.s2,195],[SCH.y1,200]]),y:380,z:1.0};
+ else if(t<SCH.r2)c={x:235,y:380,z:kf(t,[[SCH.y2-1,1.0],[SCH.y2+1,1.1]])};
+ else if(t<SCH.flash2+.3)c={x:kf(t,[[SCH.r2,260],[SCH.r2+.8,296]]),y:400,z:kf(t,[[SCH.r2,1.15],[SCH.r2+.8,1.55],[SCH.flash2,1.65]])};
+ else c={x:kf(t,[[SCH.flash2+.3,260],[SCH.flash2+1.2,200]]),y:380,z:kf(t,[[SCH.flash2+.3,1.5],[SCH.flash2+1.2,1.05]])};
  return c}
+function sceneMem(t){
+ const g=document.getElementById('MEM');const u=t-SCH.mem0,d=SCH.mem1-SCH.mem0;
+ if(u<0||u>d){g.style.display='none';return}
+ const fi=clamp(u/.7),fo=clamp((d-u)/.7);g.style.display='block';g.setAttribute('opacity',Math.min(fi,fo).toFixed(3));
+ const gone=clamp((u-1.9)/.9);
+ const walk=u*8;
+ const y1=figure({who:'yuki',x:130,y:640,s:1.0,arms:'hang',walk,t,mood:gone>0.5?'neutral':'smile',eyes:'n',lx:gone>0?3:2,ly:0,brow:'neutral',mouth:gone>0?0:.4+.4*Math.abs(Math.sin(t*9)),wet:false,tilt:2});
+ const r1=figure({who:'riku',x:262,y:640,s:1.0,arms:'hang',walk:walk+.5,t,mood:'smile',eyes:'n',lx:-2,ly:0,brow:'neutral',mouth:gone>0?0:.35+.35*Math.abs(Math.sin(t*8+1)),wet:false,op:1-gone,tilt:-2});
+ const rglow=gone>0?`<ellipse cx="262" cy="500" rx="${50+30*gone}" ry="${110+30*gone}" fill="url(#glowg)" opacity="${(Math.sin(Math.PI*gone)*.9).toFixed(3)}"/>`:'';
+ document.getElementById('charsMEM').innerHTML=y1+rglow+r1;
+ let bk='';for(let i=0;i<9;i++){const bx=(i*57+u*10)%420-15,by=120+((i*83)%360),br=10+((i*13)%22);bk+=`<circle cx="${bx}" cy="${by}" r="${br}" fill="#fff4d6" opacity="${(.18+.1*Math.sin(u*1.5+i)).toFixed(3)}"/>`}
+ document.getElementById('bokeh').innerHTML=bk}
 function scenePhoto(t){
  const g=document.getElementById('photoI');const a=t>=SCH.photo_in0&&t<SCH.photo_in1;
  if(!a){g.style.display='none';return}
@@ -157,7 +173,7 @@ window.render=(t)=>{
  // 光(シャッター)
  const fl=document.getElementById('flash');const f1=t>=SCH.flash1&&t<SCH.flash1+.22,f2=t>=SCH.flash2&&t<SCH.flash2+.3;
  fl.style.display=(f1||f2)?'block':'none';fl.setAttribute('opacity',f1?(1-(t-SCH.flash1)/.22):(f2?(1-(t-SCH.flash2)/.3):0));
- scenePhoto(t);
+ scenePhoto(t);sceneMem(t);
  // 字幕
  const sub=document.getElementById('sub');const l=LINES.find(x=>t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]+.15);
  if(l&&t<SCH.end){const[n,col]=NM[l[1]];const th=l[3]==='th';sub.style.display='block';sub.innerHTML=`<div class="box"><div class="by"><i style="background:${col}"></i>${n}${th?'の心の声':''}</div><div class="tx ${th?'th':''}">${l[2]}</div></div>`;sub.style.opacity=clamp((t-SCH[l[0]])/.15)}else sub.style.display='none';

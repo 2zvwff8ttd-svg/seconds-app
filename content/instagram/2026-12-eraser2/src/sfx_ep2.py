@@ -32,6 +32,9 @@ while t<S['s2_end']: add(t,tone(2800+random.random()*900,.018,80,.003,.04,3300))
 steps(S['yuki_enter0'],S['yuki_enter1'])
 shutter(S['flash2']); add(S['flash2'],tone(900,.1,900,.01,.35,70)); add(S['flash2']+.1,noise(.15,500,.4,.02,.25))
 add(S['flash2']+.35,noise(.1,280,.5,.02,.1))
+# 回想: やわらかい和音のパッドと、りくが薄れる音
+for fr,amp in ((261.6,.05),(329.6,.04),(392.0,.04),(523.3,.025)): add(S['mem0'],tone(fr,amp,int((S['mem1']-S['mem0'])*1000),.6,2.2))
+add(S['mem0']+1.9,tone(1200,.05,900,.05,.5,300)); add(S['mem1']-.7,noise(.12,700,.5,.3,.3))
 # 教室
 p1=p2=0
 for k in range(int(SR*(S['s5_end']-S['s5']))):
