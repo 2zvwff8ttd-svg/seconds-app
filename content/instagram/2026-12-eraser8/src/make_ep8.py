@@ -1,70 +1,85 @@
 import json,re
-S=json.load(open('../vv/ep8v/sched.json'))
-e=open('ep7.html').read(); e6=open('ep6.html').read()
-RC=e6[e6.index('<g id="RC"'):e6.index('<g id="photoI"')]
-RC=re.sub(r'<line id="rc7x"[^>]*/>','',RC)
-RC=RC.replace('id="rc7bg"','id="rc7bg" style="display:none"').replace('<g id="scan"','<rect x="86" y="314" width="222" height="20" rx="3" fill="#D9480F"/><text x="92" y="328" font-size="11" fill="#fff" font-weight="700" font-family="Noto Sans JP, sans-serif">5　消すたび、思い出が1つ消える。</text><g id="scan"')
-head=e[:e.index('<svg id="v"')]
-defs=e[e.index('<defs>'):e.index('</defs>')]
-js=e[e.index('const NS='):e.index('\nconst SCH=')]
-ST=e6[e6.index('<g id="ST">'):e6.index('\n</g>\n<g id="RC"')]
-head=head.replace('</style>','#clk{position:absolute;right:20px;top:18px;z-index:12;text-align:right;line-height:1.25;font-size:16px;font-weight:700;color:#fff;background:rgba(20,23,28,.78);padding:6px 12px;border-radius:10px;font-variant-numeric:tabular-nums;letter-spacing:.04em;display:none}#clk b{color:#ff6a3d}</style>',1)
+S=json.load(open('../vv/ep8b/sched.json'))
+e7=open('ep7.html').read(); e9=open('ep9.html').read(); e5=open('ep5.html').read()
+head=e7[:e7.index('<svg id="v"')]
+defs=e7[e7.index('<defs>'):e7.index('</defs>')]
+js=e7[e7.index('const NS='):e7.index('\nconst SCH=')]
+RM=e9[e9.index('<g id="RM">'):e9.index('\n</g>\n<g id="photoI"')]
+RM=RM.replace('<g transform="translate(150 454)">','<g id="deskCam" transform="translate(150 454)">',1)
+CB='<g id="cbook" transform="translate(262 466)"><rect x="-34" y="-14" width="68" height="14" fill="#8a4b2b" stroke="#4a2814" stroke-width="1.4"/><rect x="-32" y="-12" width="64" height="3" fill="#f3e6c8"/><rect x="-26" y="-11" width="40" height="8" fill="#f3e6c8" opacity="0"/><rect x="-34" y="-14" width="6" height="14" fill="#6b3a1f"/></g>'
+RM=RM.replace('<g id="charsRM"></g>','<g id="charsRM"></g>\n  '+CB,1) if False else RM
+RM=RM.replace('<g id="flyP"></g>','<g id="flyP"></g>'+CB,1)
+EN=e5[e5.index('<g id="EN">'):e5.index('<g id="ST">')].strip()
 svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://www.w3.org/2000/svg">
 '''+defs+'''</defs>
 <g style="display:none"><g id="rainW"></g><g id="rainP"></g><g id="winrain"></g><g id="curtain"></g></g>
 <g id="cam">
- '''+ST+'''
- <rect id="tint" x="-80" y="-80" width="550" height="860" fill="#f08a45" opacity=".28" style="mix-blend-mode:multiply"/>
+ '''+RM+'''
+ '''+EN+'''
 </g>
-'''+RC+'''<g id="photoI" style="display:none"></g>
+<g id="page" style="display:none"></g>
+<g id="memo" style="display:none"></g>
+<g id="flash" style="display:none"><rect width="390" height="693" fill="#fff"/></g>
 </svg>
-<div id="clk"></div>
-<div id="hook"><div class="p"><div class="h">24時間が、<br>あと<b>1分</b>。</div></div></div>
+<div id="hook"><div class="p"><div class="h">写真を隠す。<br>ゆうきは、何かを<b>忘れていた</b>。</div></div></div>
 <div id="sub"></div>
-<div id="end"><div class="h"><span style="color:#D9480F">かなで</span>の名前を、<br>忘れた。</div><div class="s">第8話 おわり｜つづく</div><div class="hd">マジ暇｜@majihima.app</div><div style="position:absolute;left:36px;top:552px;font-size:10px;color:#9a968f;line-height:1.6">VOICEVOX:玄野武宏 / VOICEVOX:冥鳴ひまり</div></div>
+<div id="end"><div class="h"><span style="color:#D9480F">かなで</span>のメモが、<br>りくを連れ戻した。</div><div class="s" style="top:440px">第8話 おわり｜つづく</div><div class="hd">マジ暇｜@majihima.app</div><div style="position:absolute;left:36px;top:552px;font-size:10px;color:#9a968f;line-height:1.6">VOICEVOX:玄野武宏 / VOICEVOX:白上虎太郎 / VOICEVOX:冥鳴ひまり</div></div>
 <script>
 '''
 logic='''
 const SCH=%SCH%;const D=SCH.dur;
-const NM={yuki:['ゆうき','#5b7a4e'],kana:['かなで','#8b6aa0']};
-const LINES=[['th1','kana','…写真が、白くなってきてる','th'],['k1','kana','ゆうきがりくにしたみたいに、<br>破れば…','say'],['y0','yuki','かなで、待て！','say'],['y1','yuki','…その写真、よこせ','say'],['k2','kana','やめて、ゆうき！','say'],['th3','kana','…白紙になった。間に合わなかった','th'],['y2','yuki','…ごめん。きみの名前、<br>なんだっけ','say'],['th4','yuki','…消すたび、思い出が1つ消える。<br>これだったのか','th'],['k3','kana','…私のことも、覚えてないんだ','say']];
+const NM={yuki:['ゆうき','#5b7a4e'],riku:['りく','#4a6fa5'],kana:['かなで','#8b6aa0']};
+const LINES=[['th2','yuki','…あれ？ なんで料理本は<br>だめだと思ってたんだっけ','th'],['th3','yuki','…思い出せない。<br>いつもの場所が、いちばん安全だ','th'],['th4','yuki','…この88ページのメモ、<br>誰が書いたんだろう','th'],['th5','yuki','…まあいい。ここに挟もう','th'],['k1','kana','…本当に、荷物があった','say'],['k2','kana','…このメモ。わたしの字だ','say'],['k3','kana','りくって、誰？ …でも、信じる','th'],['k4','kana','ゆうきの料理本…！','say'],['y1','yuki','…おかえり。荷物、あった？','say'],['k5','kana','ゆうき、ごめん','say'],['th6','yuki','…まずい。料理本を','th'],['r1','riku','…ここは？','say'],['k6','kana','…りく！ 思い出した','say'],['th7','yuki','…なんで、見つかったんだ','th']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const blinkAt=(t,list)=>list.some(c=>Math.abs(t-c)<.09);
-const photoSvg=(fade)=>`<rect x="-62" y="-80" width="124" height="152" fill="#f7f5f0" stroke="#c9c4b8" stroke-width="1"/><g opacity="${(1-fade).toFixed(3)}"><rect x="-54" y="-72" width="108" height="108" fill="#e6dac3"/><rect x="-54" y="14" width="108" height="22" fill="#8a6a48"/><rect x="-54" y="10" width="108" height="5" fill="#a98462"/><rect x="-24" y="-52" width="46" height="62" rx="5" fill="#6a4a30"/><rect x="-18" y="-46" width="34" height="54" rx="3" fill="#7d5a3b"/><path d="M-16 -44 Q0 -48 16 -44 L18 2 Q0 8 -18 2Z" fill="#7a2f3b"/></g><rect x="-54" y="-72" width="108" height="108" fill="#f4f1ea" opacity="${fade.toFixed(3)}"/>`;
-const fadeAt=t=>clamp((t-SCH.th1)/(SCH.blank0-SCH.th1))*0.97;
-function sceneST(t){
- const run=t>=SCH.run0&&t<SCH.run1;
- const ru=clamp((t-SCH.run0)/(SCH.run1-SCH.run0));
- const kx=t<SCH.run0?110:(t<SCH.run1?110+ru*190:300);
- const yx=t<SCH.y0-.2?-60:(t<SCH.run1?kf(t,[[SCH.y0-.2,-60],[SCH.run0+.8,-10],[SCH.run1,190]]):190);
- const snatched=t>=SCH.snatch;
- const kr=run;
- const kn=figure({who:'kana',x:kx,y:565,s:1.0,arms:(t>=SCH.snatch)?'hang':'cam',hold:(t>=SCH.snatch)?undefined:0,walk:kr?(t-SCH.run0)*12:undefined,t,mood:'sad',eyes:'n',lx:(t<SCH.run0)?0:3,ly:(t<SCH.run0)?4:0,brow:(t>=SCH.th3)?'sad':'up',mouth:speak('kana',t),wet:false,blink:blinkAt(t,[4.5,SCH.k3+1.5])});
- const yRun=t>=SCH.y0-.2&&t<SCH.run1;
- const ym=figure({who:'yuki',x:yx,y:565,s:1.0,arms:(t>=SCH.snatch)?'cam':'hang',hold:(t>=SCH.snatch&&t<SCH.blank0+3)?0:undefined,walk:yRun?(t-SCH.y0)*12:undefined,t,mood:'sad',eyes:(t>=SCH.y2)?'down':'n',lx:3,brow:(t>=SCH.y2)?'sad':'furrow',mouth:speak('yuki',t),wet:false,blink:blinkAt(t,[SCH.y1+2])});
- document.getElementById('charsST').innerHTML=kn+ym;
- return {x:kf(t,[[0,150],[SCH.run0,170],[SCH.run1,270],[SCH.blank1,248],[SCH.end,245]]),y:400,z:kf(t,[[0,1.15],[SCH.run0,1.0],[SCH.run1,1.05],[SCH.y1,1.2],[SCH.y2,1.35],[SCH.end,1.4]])}}
+const GR=['RM','EN'];const only=(id)=>GR.forEach(g=>document.getElementById(g).style.display=g===id?'block':'none');
+const boxSvg=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-32" y="-44" width="64" height="44" fill="#c9a06e" stroke="#6e4f30" stroke-width="2"/><rect x="-4" y="-44" width="8" height="44" fill="#e3c694" opacity=".8"/><rect x="-24" y="-30" width="18" height="10" fill="#f6f1e3" opacity=".9"/></g>`;
+function sceneRM(t,stage){only('RM');
+ const A=stage==='A';
+ const aiming=false;
+ const yx=A?197:100;
+ const yk=figure({who:'yuki',x:yx,y:640,s:1.12,arms:'hang',t,cut:true,mood:'sad',eyes:A?(t>=SCH.th2&&t<SCH.th3?'n':'down'):(t>=SCH.th6?'wide':'n'),lx:3,ly:A?3:0,brow:(!A&&t>=SCH.th6)?'up':'sad',mouth:speak('yuki',t),wet:false,tilt:0,blink:blinkAt(t,[9,15,SCH.y1+1.2])});
+ let kn='';
+ if(!A){const kx=kf(t,[[SCH.sC,-90],[SCH.sC+.9,40],[SCH.k5,40],[SCH.k5+1.2,222]]);const tearK=clamp((t-SCH.tear0)/(SCH.tear1-SCH.tear0));const hold=t>=SCH.tear0-.2&&t<SCH.flash+.1;
+  kn=figure({who:'kana',x:kx,y:640,s:1.12,arms:hold?'cam':'hang',hold:hold?tearK:undefined,t,cut:true,mood:'sad',eyes:'n',lx:3,ly:hold?4:0,brow:(t>=SCH.tear0)?'furrow':'sad',mouth:speak('kana',t),wet:false,blink:blinkAt(t,[SCH.k6+1])})}
+ const rk=(!A&&t>=SCH.flash)?figure({who:'riku',x:350,y:640,s:1.12,arms:'pocket',t,cut:true,flip:true,mood:'sad',eyes:'n',lx:-3,brow:'up',op:clamp((t-SCH.flash)/.4),mouth:speak('riku',t),wet:false,blink:false}):'';
+ document.getElementById('charsRM').innerHTML=yk+kn+rk;
+ const dc=document.getElementById('deskCam');if(dc)dc.style.display='block';
+ if(A)return {x:kf(t,[[0,195],[SCH.th3,200],[SCH.open,235],[SCH.hide+1,235]]),y:kf(t,[[0,420],[SCH.open,440]]),z:kf(t,[[0,1.05],[SCH.th3,1.1],[SCH.open,1.5],[SCH.hide+1,1.5]])};
+ return {x:kf(t,[[SCH.sC,170],[SCH.k5,180],[SCH.tear0,225],[SCH.r1,235],[SCH.end,235]]),y:430,z:kf(t,[[SCH.sC,1.0],[SCH.k5,1.05],[SCH.tear0,1.4],[SCH.tear1+.7,1.4],[SCH.r1,1.05],[SCH.end,1.1]])}}
+function sceneEN(t){only('EN');
+ const o=kf(t,[[SCH.sB+.4,0],[SCH.sB+.9,1]]);document.getElementById('doorPanel').setAttribute('width',(118*(1-o)+10*o).toFixed(1));
+ document.getElementById('outside').setAttribute('fill','#e3dccb');document.getElementById('nightTint').setAttribute('opacity',0.02);
+ const lift=clamp((t-(SCH.k1+1.2))/.8);
+ const kx=t<SCH.k4?kf(t,[[SCH.sB,150],[SCH.sB+1.4,215],[SCH.k4,215]]):215-(t-SCH.k4)*260;
+ const walking=t>=SCH.k4;
+ const kn=figure({who:'kana',x:kx,y:552,s:1.0,arms:'hang',walk:walking?(t-SCH.k4)*14:undefined,t,flip:t<SCH.k4?false:true,mood:'sad',eyes:'n',lx:2,brow:(t>=SCH.k2&&t<SCH.k4)?'up':'neutral',mouth:speak('kana',t),wet:false,blink:blinkAt(t,[SCH.k3+1.5])});
+ let box='';
+ if(o>.3&&lift<1)box=boxSvg(kf(t,[[SCH.k1+1.2,335],[SCH.k1+2.0,kx+34]]),kf(t,[[SCH.k1+1.2,552],[SCH.k1+2.0,500]]),1.0);
+ else if(lift>=1)box=boxSvg(kx+(t<SCH.k4?34:-34),500,1.0);
+ document.getElementById('charsOut').innerHTML=(o>.3&&lift<=0)?boxSvg(335,552,1.0):'';
+ document.getElementById('charsEN').innerHTML=kn+((lift>0)?box:'');
+ return {x:kf(t,[[SCH.sB,230],[SCH.k1+1.2,255],[SCH.k2,215],[SCH.k4,215],[SCH.sB_end,200]]),y:380,z:kf(t,[[SCH.sB,1.05],[SCH.k1+1.2,1.15],[SCH.k2,1.35],[SCH.k4,1.2],[SCH.sB_end,1.1]])}}
 window.render=(t)=>{
- const c=sceneST(t);
- const cam=document.getElementById('cam');c.x+=Math.sin(t*.9)*1.4;c.y+=Math.cos(t*.7)*1.1;
+ let c;
+ if(t<SCH.sA_end)c=sceneRM(t,'A');else if(t<SCH.sB_end)c=sceneEN(t);else c=sceneRM(t,'C');
+ const cam=document.getElementById('cam');const shk=(t>=SCH.flash&&t<SCH.flash+.5)?Math.sin(t*90)*2:0;c.x+=Math.sin(t*.9)*1.4+shk;c.y+=Math.cos(t*.7)*1.1;
  cam.setAttribute('transform',`translate(${(195-c.x*c.z).toFixed(2)} ${(346-c.y*c.z).toFixed(2)}) scale(${c.z.toFixed(4)})`);
- const darkness=clamp((t-SCH.blank0)/6);document.getElementById('tint').setAttribute('fill',darkness>0?'#6a6f8f':'#f08a45');document.getElementById('tint').setAttribute('opacity',(.28+darkness*.35).toFixed(3));
- // 残り時間
- const clk=document.getElementById('clk');
- if(t<SCH.y2){let rem;if(t<SCH.th1){const u=clamp((t-.8)/(SCH.th1-1.0));rem=86400-(86400-60)*u*u}else{const u=clamp((t-SCH.th1)/(SCH.blank0-SCH.th1));rem=60*(1-u)}
-  rem=Math.max(0,Math.round(rem));const hh=Math.floor(rem/3600),mm=Math.floor(rem%3600/60),ss=rem%60;const p=x=>String(x).padStart(2,'0');
-  clk.style.display='block';clk.innerHTML=`<span style="font-size:10px;font-weight:500;opacity:.85">写真が白紙になるまで</span><br><b>${p(hh)}:${p(mm)}:${p(ss)}</b>`}else clk.style.display='none';
- { const g=document.getElementById('RC');const a=t>=SCH.rc0&&t<SCH.rc1;g.style.display=a?'block':'none';
-   if(a){const u=t-SCH.rc0,d=SCH.rc1-SCH.rc0;g.setAttribute('opacity',Math.min(clamp(u/.3),clamp((d-u)/.3)).toFixed(3));g.setAttribute('transform',`translate(${(Math.sin(t*60)*1.2).toFixed(2)} 0)`)} }
- { const g=document.getElementById('photoI');
-   const i1=[SCH.th1+.1,SCH.th1+2.6],i2=[SCH.blank0,SCH.blank1];
-   let a=0,fade=0;
-   if(t>=i1[0]&&t<i1[1]){a=Math.min(out3(clamp((t-i1[0])/.35)),clamp((i1[1]-t)/.25));fade=fadeAt(t)}
-   else if(t>=i2[0]&&t<i2[1]){a=Math.min(out3(clamp((t-i2[0])/.25)),clamp((i2[1]-t)/.3));fade=1}
-   if(a>0){g.style.display='block';g.setAttribute('opacity',a.toFixed(3));g.innerHTML=`<rect width="390" height="693" fill="#000" opacity=".5"/><g transform="translate(195 340) rotate(${(-3+Math.sin(t*3)*.4).toFixed(2)}) scale(1.9)">${photoSvg(fade)}</g>`}else g.style.display='none'}
+ { const f=document.getElementById('flash');const u=t-SCH.flash;if(u>=0&&u<.35){f.style.display='block';f.setAttribute('opacity',(1-u/.35).toFixed(2))}else f.style.display='none'}
+ // 料理本の88ページ
+ { const g=document.getElementById('page');const a=t>=SCH.pg0&&t<SCH.pg1;
+   if(a){const u=t-SCH.pg0,d=SCH.pg1-SCH.pg0;const op=Math.min(clamp(u/.3),clamp((d-u)/.35));g.style.display='block';g.setAttribute('opacity',op.toFixed(3));
+    const ph=clamp((t-SCH.hide)/.7);
+    g.innerHTML=`<rect width="390" height="693" fill="#000" opacity=".5"/><g transform="translate(195 340) scale(1.5)"><rect x="-130" y="-120" width="260" height="240" rx="6" fill="#8a4b2b" stroke="#4a2814" stroke-width="2"/><rect x="-122" y="-112" width="244" height="224" fill="#f3e6c8"/><rect x="-1.5" y="-112" width="3" height="224" fill="#b8a27a"/><g fill="#c9bb98"><rect x="-108" y="-96" width="86" height="6"/><rect x="-108" y="-82" width="70" height="4"/><rect x="-108" y="-72" width="80" height="4"/><rect x="-108" y="-62" width="62" height="4"/><rect x="-108" y="-40" width="86" height="40" opacity=".5"/></g><text x="106" y="104" font-size="10" fill="#8d7a56" font-family="Noto Sans JP, sans-serif">88</text><text x="12" y="-86" font-size="10" fill="#2f4a8a" font-family="Noto Sans JP, sans-serif" transform="rotate(-2 12 -86)">ゆうきは、</text><text x="12" y="-72" font-size="10" fill="#2f4a8a" font-family="Noto Sans JP, sans-serif" transform="rotate(-2 12 -72)">にんじんが苦手。</text><text x="12" y="-58" font-size="10" fill="#2f4a8a" font-family="Noto Sans JP, sans-serif" transform="rotate(-2 12 -58)">細かく刻むと食べる。</text><g transform="translate(${(70+60*(1-ph)).toFixed(1)} ${(30-14*(1-ph)).toFixed(1)}) rotate(${(8-8*ph).toFixed(1)})" opacity="${clamp((t-SCH.hide)/.2+.001).toFixed(2)}"><rect x="-22" y="-26" width="44" height="52" fill="#f7f5f0" stroke="#c9c4b8" stroke-width="1"/><rect x="-18" y="-22" width="36" height="34" fill="#cfd8e1"/></g></g>`}else g.style.display='none'}
+ // かなでのメモ
+ { const g=document.getElementById('memo');const a=t>=SCH.mm0&&t<SCH.mm1;
+   if(a){const u=t-SCH.mm0,d=SCH.mm1-SCH.mm0;const op=Math.min(clamp(u/.3),clamp((d-u)/.35));g.style.display='block';g.setAttribute('opacity',op.toFixed(3));
+    const T=['これは、わたしの字。','りくが、消える。','ゆうきの料理本に、','大事なものがある。','それを、破って。'];
+    let L='';T.forEach((tx,i)=>{L+=`<text x="-88" y="${-62+i*28}" font-size="15" font-weight="500" fill="#2f3a52" font-family="Noto Sans JP, sans-serif">${tx}</text>`});
+    g.innerHTML=`<rect width="390" height="693" fill="#000" opacity=".55"/><g transform="translate(195 330) rotate(-2) scale(1.5)"><rect x="-100" y="-100" width="200" height="236" rx="6" fill="#f6f1e3" stroke="#bdb5a8" stroke-width="1.5"/><g stroke="#cfd8e1" stroke-width="1">${[-58,-30,-2,26,54].map(y=>`<line x1="-90" y1="${y}" x2="90" y2="${y}"/>`).join('')}</g>${L}<text x="30" y="96" font-size="11" fill="#6b6a7a" font-family="Noto Sans JP, sans-serif">かなで</text><circle cx="-70" cy="96" r="11" fill="#f4b9c4" opacity=".85"/></g>`}else g.style.display='none'}
  const sub=document.getElementById('sub');const l=LINES.find(x=>t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]+.15);
  if(l&&t<SCH.end){const[n,col]=NM[l[1]];const th=l[3]==='th';sub.style.display='block';sub.innerHTML=`<div class="box"><div class="by"><i style="background:${col}"></i>${n}${th?'の心の声':''}</div><div class="tx ${th?'th':''}">${l[2]}</div></div>`;sub.style.opacity=clamp((t-SCH[l[0]])/.15);sub.style.zIndex=20}else sub.style.display='none';
- const hk=document.getElementById('hook');hk.style.display=t<2.9?'block':'none';hk.style.opacity=t<2.4?clamp(t/.4):clamp((2.9-t)/.5);
+ const hk=document.getElementById('hook');hk.style.display=t<3.2?'block':'none';hk.style.opacity=t<2.7?clamp(t/.4):clamp((3.2-t)/.5);
  const en=document.getElementById('end');en.style.display=t>=SCH.end?'block':'none';en.style.opacity=out3(clamp((t-SCH.end)/.4));
  return null};
 window.EVENTS={duration:SCH.total};
