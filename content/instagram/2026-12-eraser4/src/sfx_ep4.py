@@ -37,7 +37,8 @@ add(S['tear1']+.2,noise(.08,380,.6,.05,.2)); add(S['tear1']+.8,tone(110,.12,160,
 # 夜明けの玄関
 for t in (S['bell'],): chime(t)
 steps(S['s4']+.1,S['s4']+1.0,.32,.08); door(S['open2'])
-add(S['r1']-.2,tone(70,.08,700,.02,.3))
+add(S['r1']-.2,tone(70,.08,700,.02,.3)); add(S['r1']+.15,noise(.18,120,.5,.002,.05)); add(S['r1']+.15,tone(55,.2,500,.003,.18)); add(S['th5']-.1,tone(70,.1,800,.02,.3))
+add(S['rc2_0'],tone(160,.10,int((S['rc2_1']-S['rc2_0'])*1000),.15,1.5,60)); add(S['rc2_0'],noise(.08,int((S['rc2_1']-S['rc2_0'])*1000),.4,.2,1.0)); add(S['rc2_0']+.2,tone(900,.05,120,.002,.05)); add(S['rc2_0']+.5,noise(.18,400,.3,.01,.15))
 # 終わり
 t0=S['end']-1.2;n=int(SR*1.2)
 add(t0,[0.10*math.sin(math.pi*(k/n))**2*math.sin(2*math.pi*(90+80*(k/n))*(k/SR)) for k in range(n)])

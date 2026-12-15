@@ -88,6 +88,18 @@ svg#v{position:absolute;left:0;top:0;display:block}
  <g id="scan" stroke="#000" opacity=".1"></g>
  <rect width="390" height="693" fill="url(#vign)"/>
 </g>
+<g id="RC2" style="display:none;filter:sepia(.35) saturate(.85)">
+ <rect width="390" height="693" fill="#14171c"/>
+ <rect x="45" y="170" width="300" height="360" rx="30" fill="#e9e4d6" stroke="#8d887a" stroke-width="2"/>
+ <rect x="75" y="200" width="240" height="200" rx="10" fill="#181d23" stroke="#3d4450" stroke-width="3"/>
+ <text x="92" y="222" font-size="10" fill="#9fb0c3" font-family="Noto Sans JP, sans-serif">このカメラについて</text>
+ <g font-size="11" fill="#e4ebf2" font-weight="500" font-family="Noto Sans JP, sans-serif"><text x="92" y="244">1　撮られた人は、存在ごと消える。</text><text x="92" y="265">2　顔が写っていないと、効かない。</text><text x="92" y="286">3　撮った人だけが、覚えている。</text><text x="92" y="307">4　写真は24時間で、白紙になる。</text><text x="92" y="328">5　消すたび、思い出が1つ消える。</text><text x="92" y="349">6　フィルムは、5枚。</text></g>
+ <rect id="rc8bg" x="86" y="355" width="222" height="20" rx="3" fill="#D9480F"/><text x="92" y="369" font-size="11" fill="#fff" font-weight="700" font-family="Noto Sans JP, sans-serif">8　24時間以内に写真を破ると、戻る。</text>
+ <text x="92" y="390" font-size="11" fill="#e4ebf2" font-weight="500" font-family="Noto Sans JP, sans-serif">7　他人に写真を見られると、消える。</text>
+ <circle cx="195" cy="462" r="26" fill="#d6d0c0" stroke="#8d887a"/><circle cx="130" cy="462" r="12" fill="#d6d0c0" stroke="#8d887a"/><circle cx="260" cy="462" r="12" fill="#d6d0c0" stroke="#8d887a"/>
+ <g id="scan2" stroke="#000" opacity=".1"></g>
+ <rect width="390" height="693" fill="url(#vign)"/>
+</g>
 <g id="photoI" style="display:none"></g>
 <g id="flash" style="display:none"><rect width="390" height="693" fill="#fff"/></g>
 </svg>
@@ -167,9 +179,9 @@ function figure(P){const pal=PAL[P.who],S=P.s||1,flip=P.flip?-1:1;
  if(P.arms==='stick'&&P._hand){const h=P._hand;umb=`<line x1="${h.hx}" y1="${h.hy+4}" x2="${h.hx+6}" y2="${h.hy+70}" stroke="#2a2f38" stroke-width="4" stroke-linecap="round"/>`}
  return `<g opacity="${P.op===undefined?1:P.op}" transform="translate(${P.x+sway*S} ${P.y+bounce}) scale(${flip*S} ${S}) translate(-170 -522)"><g transform="translate(0 ${br}) rotate(${lean.toFixed(2)} 170 500)">${s}<g ${pal.fem?`transform="translate(170 0) scale(.9 1) translate(-170 0)"`:``}>${bodyFill}${armsFront}</g>${neck}${head}${umb}</g></g>`}
 
-const SCH={"s1": 3.0, "th1": 3.6, "chime": 7.733333333333333, "th2": 8.433333333333334, "s1_end": 11.132000000000001, "s2": 11.132000000000001, "open": 11.832, "k0": 12.632000000000001, "s2_end": 17.557333333333336, "s3": 17.557333333333336, "k1": 19.157333333333337, "th3": 23.021333333333338, "rc0": 22.721333333333337, "rc1": 25.562666666666672, "y1": 26.16266666666667, "tear0": 27.684, "tear1": 28.584, "k2": 29.584, "y2": 32.157333333333334, "k3": 33.842666666666666, "th4": 36.812, "s3_end": 39.13466666666666, "s4": 39.13466666666666, "bell": 40.334666666666664, "open2": 41.13466666666666, "r1": 42.13466666666666, "s4_end": 45.36666666666666, "end": 45.36666666666666, "total": 48.76666666666666, "dur": {"th1": 2.933333333333333, "th2": 1.8986666666666667, "k0": 3.925333333333333, "k1": 3.264, "th3": 1.9413333333333334, "y1": 0.8213333333333334, "k2": 1.9733333333333334, "y2": 0.8853333333333333, "k3": 2.0693333333333332, "th4": 1.3226666666666667, "r1": 1.632}};const D=SCH.dur;
+const SCH={"s1": 3.0, "th1": 3.6, "chime": 7.733333333333333, "th2": 8.433333333333334, "s1_end": 11.132000000000001, "s2": 11.132000000000001, "open": 11.832, "k0": 12.632000000000001, "s2_end": 17.557333333333336, "s3": 17.557333333333336, "k1": 19.157333333333337, "th3": 23.021333333333338, "rc0": 22.721333333333337, "rc1": 25.562666666666672, "y1": 26.16266666666667, "tear0": 27.684, "tear1": 28.584, "k2": 29.584, "y2": 32.157333333333334, "k3": 33.842666666666666, "th4": 36.812, "s3_end": 39.13466666666666, "s4": 39.13466666666666, "bell": 40.334666666666664, "open2": 41.13466666666666, "r1": 42.13466666666666, "th5": 44.66666666666666, "y3": 46.80266666666666, "r2": 49.91333333333333, "th6": 53.85999999999999, "th7": 56.81866666666666, "rc2_0": 56.51866666666666, "rc2_1": 62.29066666666666, "s4_end": 62.89066666666666, "end": 62.89066666666666, "total": 66.29066666666667, "dur": {"th1": 2.933333333333333, "th2": 1.8986666666666667, "k0": 3.925333333333333, "k1": 3.264, "th3": 1.9413333333333334, "y1": 0.8213333333333334, "k2": 1.9733333333333334, "y2": 0.8853333333333333, "k3": 2.0693333333333332, "th4": 1.3226666666666667, "r1": 1.632, "th5": 1.536, "y3": 2.4106666666666667, "r2": 3.1466666666666665, "th6": 2.058666666666667, "th7": 3.072}};const D=SCH.dur;
 const NM={yuki:['ゆうき','#5b7a4e'],riku:['りく','#4a6fa5'],kana:['かなで','#8b6aa0']};
-const LINES=[['th1','yuki','…この写真は、<br>明日の午後には白紙になる','th'],['th2','yuki','…こんな時間に、誰だ','th'],['k0','kana','ゆうき、いる？<br>ちょっとだけ、話したくて','say'],['k1','kana','…あれ。机の上のそれ、何の写真？','say'],['th3','yuki','…見られたら、おれが消える','th'],['y1','yuki','…何でもない','say'],['k2','kana','…なんで、破いたの？','say'],['y2','yuki','…いらないから','say'],['k3','kana','ゆうき、最近へんだよ','say'],['th4','yuki','…これで、いい','th'],['r1','riku','…おれ、撮られた？','say']];
+const LINES=[['th1','yuki','…この写真は、<br>明日の午後には白紙になる','th'],['th2','yuki','…こんな時間に、誰だ','th'],['k0','kana','ゆうき、いる？<br>ちょっとだけ、話したくて','say'],['k1','kana','…あれ。机の上のそれ、何の写真？','say'],['th3','yuki','…見られたら、おれが消える','th'],['y1','yuki','…何でもない','say'],['k2','kana','…なんで、破いたの？','say'],['y2','yuki','…いらないから','say'],['k3','kana','ゆうき、最近へんだよ','say'],['th4','yuki','…これで、いい','th'],['r1','riku','…おれ、撮られた？','say'],['th5','yuki','…りくが、戻った…','th'],['y3','yuki','…りく？ …おまえ、なんで','say'],['r2','riku','…わかんねえ。<br>気づいたら、ここにいた','say'],['th6','yuki','…写真を、破ったから…？','th'],['th7','yuki','…読めなかった8行目が、<br>読めるようになってる','th']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const blinkAt=(t,list)=>list.some(c=>Math.abs(t-c)<.09);
 const GR=['RM','EN'];const only=(id)=>GR.forEach(g=>document.getElementById(g).style.display=g===id?'block':'none');
@@ -197,8 +209,8 @@ function sceneEN(t,stage){only('EN');
  document.getElementById('doorPanel').setAttribute('width',(118*(1-o)+10*o).toFixed(1));
  document.getElementById('outside').setAttribute('fill',dawn?'#e3dccb':'#2b3a55');
  document.getElementById('nightTint').setAttribute('opacity',dawn?0.02:.38);
- const ywx=dawn?kf(t,[[SCH.s4,120],[SCH.bell,140],[SCH.open2,175]]):kf(t,[[SCH.s2,150],[SCH.open,170],[SCH.open+.6,225]]);
- const yk=figure({who:'yuki',x:ywx,y:552,s:1.0,arms:'hang',walk:(stage==='night'&&t<SCH.open+.6)?(t-SCH.s2)*8:undefined,t,mood:'neutral',eyes:dawn&&t>=SCH.r1?'wide':'n',lx:3,brow:dawn&&t>=SCH.r1?'up':'neutral',mouth:0,wet:false,blink:blinkAt(t,[SCH.s2+3,SCH.s4+2])});
+ const ywx=dawn?kf(t,[[SCH.s4,120],[SCH.bell,140],[SCH.open2,175],[SCH.r1-.1,175],[SCH.r1+.5,138]]):kf(t,[[SCH.s2,150],[SCH.open,170],[SCH.open+.6,225]]);
+ const yk=figure({who:'yuki',x:ywx,y:552,s:1.0,arms:'hang',walk:(stage==='night'&&t<SCH.open+.6)?(t-SCH.s2)*8:undefined,t,mood:'neutral',eyes:dawn&&t>=SCH.r1?'wide':'n',lx:3,brow:dawn&&t>=SCH.r1?'up':'neutral',mouth:(dawn&&t>=SCH.r1-.1&&t<SCH.r1+1.6)?.9:speak('yuki',t),tilt:(dawn&&t>=SCH.r1&&t<SCH.r1+.6)?-5:0,wet:false,blink:blinkAt(t,[SCH.s2+3,SCH.s4+2])});
  let out='';
  if(o>0.4){
   if(!dawn)out=figure({who:'kana',x:332,y:552,s:1.0,arms:'hang',t,flip:true,mood:'sad',eyes:'n',lx:-3,brow:'sad',mouth:speak('kana',t),wet:false,blink:blinkAt(t,[SCH.k0+2])});
@@ -206,18 +218,23 @@ function sceneEN(t,stage){only('EN');
  }
  document.getElementById('charsOut').innerHTML=out;document.getElementById('charsEN').innerHTML=yk;
  const sT=dawn?SCH.s4:SCH.s2,eT=dawn?SCH.s4_end:SCH.s2_end;
- return {x:kf(t,[[sT,220],[eT,260]]),y:370,z:kf(t,[[sT,1.0],[eT,1.15]])}}
+ if(dawn)return {x:kf(t,[[sT,220],[SCH.r1-.3,235],[SCH.r1+.6,250],[SCH.th5-.1,250],[SCH.th5+.4,160],[SCH.y3-.4,160],[SCH.y3,255],[eT,255]]),y:370,z:kf(t,[[sT,1.0],[SCH.r1-.3,1.15],[SCH.r1+.6,1.1],[SCH.th5-.1,1.1],[SCH.th5+.4,1.55],[SCH.y3-.4,1.55],[SCH.y3,1.1],[eT,1.1]])};return {x:kf(t,[[sT,220],[eT,260]]),y:370,z:kf(t,[[sT,1.0],[eT,1.15]])}}
 function sceneRC(t){const g=document.getElementById('RC');const a=t>=SCH.rc0&&t<SCH.rc1;g.style.display=a?'block':'none';
  if(!a)return;const u=t-SCH.rc0,d=SCH.rc1-SCH.rc0;g.setAttribute('opacity',Math.min(clamp(u/.3),clamp((d-u)/.3)).toFixed(3));
  document.getElementById('rc7bg').setAttribute('opacity',(.75+.25*Math.sin(u*10)).toFixed(2));
  g.setAttribute('transform',`translate(${(Math.sin(t*60)*1.2).toFixed(2)} 0)`)}
+(function(){let h='';for(let y=0;y<693;y+=4)h+=`<line x1="0" y1="${y}" x2="390" y2="${y}"/>`;document.getElementById('scan2').innerHTML=h})();
+function sceneRC2(t){const g=document.getElementById('RC2');const a=t>=SCH.rc2_0&&t<SCH.rc2_1;g.style.display=a?'block':'none';
+ if(!a)return;const u=t-SCH.rc2_0,d=SCH.rc2_1-SCH.rc2_0;g.setAttribute('opacity',Math.min(clamp(u/.4),clamp((d-u)/.4)).toFixed(3));
+ document.getElementById('rc8bg').setAttribute('opacity',(.6+.4*Math.abs(Math.sin(u*4))).toFixed(2));
+ g.setAttribute('transform',`translate(${(Math.sin(t*60)*(u<.6?1.6:.2)).toFixed(2)} 0)`)}
 window.render=(t)=>{
  document.getElementById('RC').style.display='none';
  let c;
  if(t<SCH.s1_end)c=sceneRM(t);else if(t<SCH.s2_end)c=sceneEN(t,'night');else if(t<SCH.s3_end)c=sceneRM(t);else if(t<SCH.end)c=sceneEN(t,'dawn');else c={x:195,y:346,z:1};
  const cam=document.getElementById('cam');c.x+=Math.sin(t*.9)*1.4;c.y+=Math.cos(t*.7)*1.1;
  cam.setAttribute('transform',`translate(${(195-c.x*c.z).toFixed(2)} ${(346-c.y*c.z).toFixed(2)}) scale(${c.z.toFixed(4)})`);
- sceneRC(t);
+ sceneRC(t);sceneRC2(t);
  { const g=document.getElementById('photoI');const p0=SCH.k1+.15,p1=SCH.k1+1.7;
    if(t>=p0&&t<p1){const k=out3(clamp((t-p0)/.35)),f=clamp((p1-t)/.25);g.style.display='block';g.setAttribute('opacity',(Math.min(1,k)*f).toFixed(3));
     g.innerHTML=`<rect width="390" height="693" fill="#000" opacity=".4"/><g transform="translate(195 340) rotate(${(-3+Math.sin(t*3)*.4).toFixed(2)}) scale(${(1.6+.4*k).toFixed(2)})"><rect x="-62" y="-80" width="124" height="152" fill="#f7f5f0" stroke="#c9c4b8" stroke-width="1"/><rect x="-54" y="-72" width="108" height="108" fill="#cfd8e1"/><rect x="-54" y="-72" width="108" height="50" fill="#dfe6ec"/><rect x="-54" y="-8" width="108" height="44" fill="#9aa3ad"/><rect x="-30" y="-20" width="70" height="4" fill="#4b525b"/><rect x="-30" y="-8" width="70" height="4" fill="#4b525b"/><rect x="-30" y="4" width="70" height="4" fill="#454c55"/><rect x="-26" y="8" width="3" height="22" fill="#3b424a"/><rect x="34" y="8" width="3" height="22" fill="#3b424a"/></g>`}else g.style.display='none'}

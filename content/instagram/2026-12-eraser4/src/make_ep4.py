@@ -77,7 +77,7 @@ svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://
 logic='''
 const SCH=%SCH%;const D=SCH.dur;
 const NM={yuki:['ゆうき','#5b7a4e'],riku:['りく','#4a6fa5'],kana:['かなで','#8b6aa0']};
-const LINES=[['th1','yuki','…この写真は、<br>明日の午後には白紙になる','th'],['th2','yuki','…こんな時間に、誰だ','th'],['k0','kana','ゆうき、いる？<br>ちょっとだけ、話したくて','say'],['k1','kana','…あれ。机の上のそれ、何の写真？','say'],['th3','yuki','…見られたら、おれが消える','th'],['y1','yuki','…何でもない','say'],['k2','kana','…なんで、破いたの？','say'],['y2','yuki','…いらないから','say'],['k3','kana','ゆうき、最近へんだよ','say'],['th4','yuki','…これで、いい','th'],['r1','riku','…おれ、撮られた？','say']];
+const LINES=[['th1','yuki','…この写真は、<br>明日の午後には白紙になる','th'],['th2','yuki','…こんな時間に、誰だ','th'],['k0','kana','ゆうき、いる？<br>ちょっとだけ、話したくて','say'],['k1','kana','…あれ。机の上のそれ、何の写真？','say'],['th3','yuki','…見られたら、おれが消える','th'],['y1','yuki','…何でもない','say'],['k2','kana','…なんで、破いたの？','say'],['y2','yuki','…いらないから','say'],['k3','kana','ゆうき、最近へんだよ','say'],['th4','yuki','…これで、いい','th'],['r1','riku','…おれ、撮られた？','say'],['th5','yuki','…りくが、戻った…','th'],['y3','yuki','…りく？ …おまえ、なんで','say'],['r2','riku','…わかんねえ。<br>気づいたら、ここにいた','say'],['th6','yuki','…写真を、破ったから…？','th'],['th7','yuki','…読めなかった8行目が、<br>読めるようになってる','th']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const blinkAt=(t,list)=>list.some(c=>Math.abs(t-c)<.09);
 const GR=['RM','EN'];const only=(id)=>GR.forEach(g=>document.getElementById(g).style.display=g===id?'block':'none');
@@ -105,8 +105,8 @@ function sceneEN(t,stage){only('EN');
  document.getElementById('doorPanel').setAttribute('width',(118*(1-o)+10*o).toFixed(1));
  document.getElementById('outside').setAttribute('fill',dawn?'#e3dccb':'#2b3a55');
  document.getElementById('nightTint').setAttribute('opacity',dawn?0.02:.38);
- const ywx=dawn?kf(t,[[SCH.s4,120],[SCH.bell,140],[SCH.open2,175]]):kf(t,[[SCH.s2,150],[SCH.open,170],[SCH.open+.6,225]]);
- const yk=figure({who:'yuki',x:ywx,y:552,s:1.0,arms:'hang',walk:(stage==='night'&&t<SCH.open+.6)?(t-SCH.s2)*8:undefined,t,mood:'neutral',eyes:dawn&&t>=SCH.r1?'wide':'n',lx:3,brow:dawn&&t>=SCH.r1?'up':'neutral',mouth:0,wet:false,blink:blinkAt(t,[SCH.s2+3,SCH.s4+2])});
+ const ywx=dawn?kf(t,[[SCH.s4,120],[SCH.bell,140],[SCH.open2,175],[SCH.r1-.1,175],[SCH.r1+.5,138]]):kf(t,[[SCH.s2,150],[SCH.open,170],[SCH.open+.6,225]]);
+ const yk=figure({who:'yuki',x:ywx,y:552,s:1.0,arms:'hang',walk:(stage==='night'&&t<SCH.open+.6)?(t-SCH.s2)*8:undefined,t,mood:'neutral',eyes:dawn&&t>=SCH.r1?'wide':'n',lx:3,brow:dawn&&t>=SCH.r1?'up':'neutral',mouth:(dawn&&t>=SCH.r1-.1&&t<SCH.r1+1.6)?.9:speak('yuki',t),tilt:(dawn&&t>=SCH.r1&&t<SCH.r1+.6)?-5:0,wet:false,blink:blinkAt(t,[SCH.s2+3,SCH.s4+2])});
  let out='';
  if(o>0.4){
   if(!dawn)out=figure({who:'kana',x:332,y:552,s:1.0,arms:'hang',t,flip:true,mood:'sad',eyes:'n',lx:-3,brow:'sad',mouth:speak('kana',t),wet:false,blink:blinkAt(t,[SCH.k0+2])});
@@ -114,7 +114,7 @@ function sceneEN(t,stage){only('EN');
  }
  document.getElementById('charsOut').innerHTML=out;document.getElementById('charsEN').innerHTML=yk;
  const sT=dawn?SCH.s4:SCH.s2,eT=dawn?SCH.s4_end:SCH.s2_end;
- return {x:kf(t,[[sT,220],[eT,260]]),y:370,z:kf(t,[[sT,1.0],[eT,1.15]])}}
+ if(dawn)return {x:kf(t,[[sT,220],[SCH.r1-.3,235],[SCH.r1+.6,250],[SCH.th5-.1,250],[SCH.th5+.4,160],[SCH.y3-.4,160],[SCH.y3,255],[eT,255]]),y:370,z:kf(t,[[sT,1.0],[SCH.r1-.3,1.15],[SCH.r1+.6,1.1],[SCH.th5-.1,1.1],[SCH.th5+.4,1.55],[SCH.y3-.4,1.55],[SCH.y3,1.1],[eT,1.1]])};return {x:kf(t,[[sT,220],[eT,260]]),y:370,z:kf(t,[[sT,1.0],[eT,1.15]])}}
 function sceneRC(t){const g=document.getElementById('RC');const a=t>=SCH.rc0&&t<SCH.rc1;g.style.display=a?'block':'none';
  if(!a)return;const u=t-SCH.rc0,d=SCH.rc1-SCH.rc0;g.setAttribute('opacity',Math.min(clamp(u/.3),clamp((d-u)/.3)).toFixed(3));
  document.getElementById('rc7bg').setAttribute('opacity',(.75+.25*Math.sin(u*10)).toFixed(2));
@@ -138,4 +138,22 @@ window.EVENTS={duration:SCH.total};
 window.render(0);
 </script></body></html>'''
 html=head+svg+js+logic.replace('%SCH%',json.dumps(S,ensure_ascii=False))
-open('ep4.html','w').write(html);print(len(html))
+a=html.index('<g id="RC"');b=html.index('<g id="photoI"')
+rc=html[a:b]
+G2='<text x="92" y="370" font-size="11" fill="#7b8794" font-family="Noto Sans JP, sans-serif">8　▒▒▒▒ ▒▒▒▒▒▒▒▒</text>'
+rc2=rc.replace('id="RC"','id="RC2"').replace('id="rc7bg"','id="rc7bg_x"').replace('id="scan"','id="scan2"')
+assert G2 in rc2
+rc2=rc2.replace(G2,'<rect id="rc8bg" x="86" y="355" width="222" height="20" rx="3" fill="#D9480F"/><text x="92" y="369" font-size="11" fill="#fff" font-weight="700" font-family="Noto Sans JP, sans-serif">8　24時間以内に写真を破ると、戻る。</text>')
+rc2=re.sub(r'<rect id="rc7bg_x"[^>]*/><text x="92" y="390" font-size="11" fill="#fff" font-weight="700"','<text x="92" y="390" font-size="11" fill="#e4ebf2" font-weight="500"',rc2)
+html=html[:b]+rc2+html[b:]
+JSX=r"""(function(){let h='';for(let y=0;y<693;y+=4)h+=`<line x1="0" y1="${y}" x2="390" y2="${y}"/>`;document.getElementById('scan2').innerHTML=h})();
+function sceneRC2(t){const g=document.getElementById('RC2');const a=t>=SCH.rc2_0&&t<SCH.rc2_1;g.style.display=a?'block':'none';
+ if(!a)return;const u=t-SCH.rc2_0,d=SCH.rc2_1-SCH.rc2_0;g.setAttribute('opacity',Math.min(clamp(u/.4),clamp((d-u)/.4)).toFixed(3));
+ document.getElementById('rc8bg').setAttribute('opacity',(.6+.4*Math.abs(Math.sin(u*4))).toFixed(2));
+ g.setAttribute('transform',`translate(${(Math.sin(t*60)*(u<.6?1.6:.2)).toFixed(2)} 0)`)}
+window.render=(t)=>{"""
+html=html.replace("window.render=(t)=>{",JSX,1)
+html=html.replace("sceneRC(t);","sceneRC(t);sceneRC2(t);",1)
+G2C='<text x="92" y="370" font-size="11" fill="#7b8794" font-family="Noto Sans JP, sans-serif">8　▒▒▒▒ ▒▒▒▒▒▒▒▒</text>'
+open('ep4.html','w').write(html)
+print(len(html))

@@ -8,6 +8,7 @@ ST=e[e.index('<g id="ST">'):e.index('\n</g>\n<g id="WR"')]
 RC=e4[e4.index('<g id="RC"'):e4.index('<g id="photoI"')]
 # 8行目の下に、7行目の取り消し線を足す
 RC=RC.replace('<circle cx="195" cy="462"','<line id="rc7x" x1="90" y1="384.5" x2="90" y2="384.5" stroke="#14171c" stroke-width="3" stroke-linecap="round"/><circle cx="195" cy="462"',1)
+RC=RC.replace('<text x="92" y="370" font-size="11" fill="#7b8794" font-family="Noto Sans JP, sans-serif">8\u3000▒▒▒▒ ▒▒▒▒▒▒▒▒</text>','<text x="92" y="370" font-size="11" fill="#e4ebf2" font-weight="500" font-family="Noto Sans JP, sans-serif">8\u300024時間以内に写真を破ると、戻る。</text>')
 def R(a,b):
     global js
     assert a in js,'missing '+a[:50]; js=js.replace(a,b,1)
