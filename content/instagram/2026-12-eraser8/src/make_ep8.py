@@ -3,7 +3,7 @@ S=json.load(open('../vv/ep8v/sched.json'))
 e=open('ep7.html').read(); e6=open('ep6.html').read()
 RC=e6[e6.index('<g id="RC"'):e6.index('<g id="photoI"')]
 RC=re.sub(r'<line id="rc7x"[^>]*/>','',RC)
-RC=RC.replace('id="rc7bg"','id="rc7bg" style="display:none"').replace('<g id="scan"','<rect x="86" y="314" width="222" height="20" rx="3" fill="#D9480F"/><text x="92" y="328" font-size="11" fill="#fff" font-weight="700" font-family="Noto Sans JP, sans-serif">5　撮るたび、思い出が1つ消える。</text><g id="scan"')
+RC=RC.replace('id="rc7bg"','id="rc7bg" style="display:none"').replace('<g id="scan"','<rect x="86" y="314" width="222" height="20" rx="3" fill="#D9480F"/><text x="92" y="328" font-size="11" fill="#fff" font-weight="700" font-family="Noto Sans JP, sans-serif">5　消すたび、思い出が1つ消える。</text><g id="scan"')
 head=e[:e.index('<svg id="v"')]
 defs=e[e.index('<defs>'):e.index('</defs>')]
 js=e[e.index('const NS='):e.index('\nconst SCH=')]
@@ -27,7 +27,7 @@ svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://
 logic='''
 const SCH=%SCH%;const D=SCH.dur;
 const NM={yuki:['ゆうき','#5b7a4e'],kana:['かなで','#8b6aa0']};
-const LINES=[['th1','kana','…写真が、白くなってきてる','th'],['k1','kana','ゆうきがりくにしたみたいに、<br>破れば…','say'],['y0','yuki','かなで、待て！','say'],['y1','yuki','…その写真、よこせ','say'],['k2','kana','やめて、ゆうき！','say'],['th3','kana','…白紙になった。間に合わなかった','th'],['y2','yuki','…ごめん。きみの名前、<br>なんだっけ','say'],['th4','yuki','…撮るたび、思い出が1つ消える。<br>これだったのか','th'],['k3','kana','…私のことも、覚えてないんだ','say']];
+const LINES=[['th1','kana','…写真が、白くなってきてる','th'],['k1','kana','ゆうきがりくにしたみたいに、<br>破れば…','say'],['y0','yuki','かなで、待て！','say'],['y1','yuki','…その写真、よこせ','say'],['k2','kana','やめて、ゆうき！','say'],['th3','kana','…白紙になった。間に合わなかった','th'],['y2','yuki','…ごめん。きみの名前、<br>なんだっけ','say'],['th4','yuki','…消すたび、思い出が1つ消える。<br>これだったのか','th'],['k3','kana','…私のことも、覚えてないんだ','say']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const blinkAt=(t,list)=>list.some(c=>Math.abs(t-c)<.09);
 const photoSvg=(fade)=>`<rect x="-62" y="-80" width="124" height="152" fill="#f7f5f0" stroke="#c9c4b8" stroke-width="1"/><g opacity="${(1-fade).toFixed(3)}"><rect x="-54" y="-72" width="108" height="108" fill="#e6dac3"/><rect x="-54" y="14" width="108" height="22" fill="#8a6a48"/><rect x="-54" y="10" width="108" height="5" fill="#a98462"/><rect x="-24" y="-52" width="46" height="62" rx="5" fill="#6a4a30"/><rect x="-18" y="-46" width="34" height="54" rx="3" fill="#7d5a3b"/><path d="M-16 -44 Q0 -48 16 -44 L18 2 Q0 8 -18 2Z" fill="#7a2f3b"/></g><rect x="-54" y="-72" width="108" height="108" fill="#f4f1ea" opacity="${fade.toFixed(3)}"/>`;
