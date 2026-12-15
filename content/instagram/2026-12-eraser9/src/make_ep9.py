@@ -17,6 +17,7 @@ svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://
  '''+RM+'''
 </g>
 <g id="CB" style="display:none"></g>
+<g id="TL" style="display:none"></g>
 <g id="FB" style="display:none"></g>
 <g id="flash" style="display:none"><rect width="390" height="693" fill="#fff"/></g>
 </svg>
@@ -59,11 +60,21 @@ function sceneCB(t){const g=document.getElementById('CB');const a=t>=SCH.cb0&&t<
  const u=t-SCH.cb0,d=SCH.cb1-SCH.cb0;g.setAttribute('opacity',Math.min(clamp(u/.25),clamp((d-u)/.3)).toFixed(3));
  const bl=(Math.sin(u*9)>0)?1:.5;
  g.innerHTML=`<rect width="390" height="693" fill="#14171c"/><rect x="45" y="170" width="300" height="360" rx="30" fill="#e9e4d6" stroke="#8d887a" stroke-width="2"/><rect x="75" y="200" width="240" height="200" rx="10" fill="#181d23" stroke="#3d4450" stroke-width="3"/><text x="195" y="262" text-anchor="middle" font-size="14" fill="#9fb0c3" font-family="Noto Sans JP, sans-serif">フィルム</text><text x="195" y="330" text-anchor="middle" font-size="58" font-weight="700" fill="#ff4a3d" opacity="${bl}" font-family="Noto Sans JP, sans-serif">0 / 5</text><text x="195" y="376" text-anchor="middle" font-size="13" fill="#e4ebf2" font-family="Noto Sans JP, sans-serif">これ以上、撮れません。</text><circle cx="195" cy="462" r="26" fill="#d6d0c0" stroke="#8d887a"/><circle cx="130" cy="462" r="12" fill="#d6d0c0" stroke="#8d887a"/><circle cx="260" cy="462" r="12" fill="#d6d0c0" stroke="#8d887a"/><rect width="390" height="693" fill="url(#vign)"/>`}
+
+function sceneTL(t){const g=document.getElementById('TL');const a=t>=SCH.tl0&&t<SCH.tl1;g.style.display=a?'block':'none';if(!a)return;
+ const op=Math.min(clamp((t-SCH.tl0)/.3),clamp((SCH.tl1-t)/.4));g.setAttribute('opacity',op.toFixed(3));
+ const rows=[['①','ゆうき','りく',''],['②','ゆうき','店長',''],['③','ゆうき','かなで','（失敗）'],['④','ゆうき','りく','（もう一度）']];
+ let h=`<rect x="14" y="452" width="362" height="228" rx="16" fill="#14171c" opacity=".92" stroke="#3d4450" stroke-width="2"/><text x="32" y="482" font-size="13" font-weight="700" fill="#9fb0c3" font-family="Noto Sans JP, sans-serif">フィルムの使い道</text>`;
+ rows.forEach((r,i)=>{const at=SCH.tl0+.3+i*.55;if(t<at)return;const a2=clamp((t-at)/.2);const fail=r[3]==='（失敗）';
+  h+=`<g opacity="${a2.toFixed(2)}"><text x="32" y="${516+i*30}" font-size="15" font-weight="700" fill="${fail?'#8a94a3':'#e4ebf2'}" font-family="Noto Sans JP, sans-serif">${r[0]}　${r[1]}　→　${r[2]}<tspan font-size="12" fill="#8a94a3">　${r[3]}</tspan></text></g>`});
+ if(t>=SCH.r2){const a3=clamp((t-SCH.r2)/.25);const to=(t>=SCH.r3)?'ゆうきの母':'？？？';const tail=(t>=SCH.r3)?'（雨の日）':'';
+  h+=`<g opacity="${a3.toFixed(2)}"><line x1="30" y1="634" x2="360" y2="634" stroke="#3d4450" stroke-width="1.5"/><text x="32" y="664" font-size="16" font-weight="700" fill="#ff7a45" font-family="Noto Sans JP, sans-serif">⑤　りく　→　${to}<tspan font-size="12" fill="#ffb08c">　${tail}</tspan></text></g>`}
+ g.innerHTML=h}
 window.render=(t)=>{
  const c=sceneRM(t);
  const cam=document.getElementById('cam');c.x+=Math.sin(t*.9)*1.4;c.y+=Math.cos(t*.7)*1.1;
  cam.setAttribute('transform',`translate(${(195-c.x*c.z).toFixed(2)} ${(346-c.y*c.z).toFixed(2)}) scale(${c.z.toFixed(4)})`);
- sceneCB(t);sceneFB(t);
+ sceneCB(t);sceneTL(t);sceneFB(t);
  { const f=document.getElementById('flash');const u1=t-SCH.click1,u2=t-SCH.click2;const u=(u1>=0&&u1<.2)?u1:((u2>=0&&u2<.2)?u2:-1);if(u>=0){f.style.display='block';f.setAttribute('opacity',(.35*(1-u/.2)).toFixed(2))}else f.style.display='none'}
  const sub=document.getElementById('sub');const l=LINES.find(x=>t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]+.15);
  if(l&&t<SCH.end){const[n,col]=NM[l[1]];const th=l[3]==='th';sub.style.display='block';sub.innerHTML=`<div class="box"><div class="by"><i style="background:${col}"></i>${n}${th?'の心の声':''}</div><div class="tx ${th?'th':''}">${l[2]}</div></div>`;sub.style.opacity=clamp((t-SCH[l[0]])/.15);sub.style.zIndex=20}else sub.style.display='none';
