@@ -34,6 +34,11 @@ svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://
   <rect x="104" y="470" width="400" height="260" fill="#2b2118"/><rect x="104" y="466" width="400" height="8" fill="#4a3a2c"/>
   <g transform="translate(150 454)"><rect x="-16" y="-10" width="32" height="20" rx="4" fill="#e9e4d6" stroke="#8d887a" stroke-width="1"/><circle cx="5" cy="0" r="6.5" fill="#222831" stroke="#5b616c"/><rect x="-11" y="-8" width="8" height="4" fill="#9aa0aa"/></g>
   <g id="deskPhoto" transform="translate(222 462) rotate(-6)"><polygon points="-18,-8 18,-8 20,6 -20,6" fill="#f7f5f0" stroke="#c9c4b8" stroke-width=".8"/><polygon points="-14,-6 14,-6 15,3 -15,3" fill="#cfd8e1"/><rect x="-9" y="-3" width="18" height="2" fill="#4b525b"/></g>
+  <g id="deskItems">
+   <g transform="translate(314 466)"><rect x="-30" y="-12" width="60" height="12" fill="#3f6fb5" stroke="#1b2230" stroke-width="1.2"/><rect x="-28" y="-9" width="54" height="1.6" fill="#e8edf3"/><rect x="-27" y="-24" width="56" height="12" fill="#c1443b" stroke="#1b2230" stroke-width="1.2"/><rect x="-25" y="-21" width="50" height="1.6" fill="#f1e6e4"/><rect x="-29" y="-35" width="58" height="11" fill="#3f9a6a" stroke="#1b2230" stroke-width="1.2"/><rect x="-27" y="-32" width="52" height="1.6" fill="#e6f1ea"/></g>
+   <g transform="translate(112 466)"><path d="M-9 -22 L9 -22 L8 0 L-8 0Z" fill="#6c7a8c" stroke="#1b2230" stroke-width="1.2"/><path d="M-4 -22 L-6 -34 M0 -22 L1 -36 M4 -22 L7 -32" stroke="#3f6fb5" stroke-width="2.4" stroke-linecap="round"/><path d="M-1 -22 L-3 -33" stroke="#c1443b" stroke-width="2.4" stroke-linecap="round"/></g>
+   <g transform="translate(250 466)"><rect x="-10" y="-20" width="20" height="20" rx="3" fill="#f2efe8" stroke="#1b2230" stroke-width="1.2"/><path d="M10 -14 q9 0 9 8 q0 8 -9 8" fill="none" stroke="#8d887a" stroke-width="2.4"/><ellipse cx="0" cy="-20" rx="10" ry="2.6" fill="#6b4a36"/></g>
+  </g>
   <g id="flyP"></g>
  </g>
  <g id="EN">
