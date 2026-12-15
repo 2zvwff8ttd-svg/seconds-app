@@ -19,3 +19,4 @@ VOICEVOX:玄野武宏 / VOICEVOX:白上虎太郎 / VOICEVOX:冥鳴ひまり
 ## 投稿の条件
 - 上の「確認できなかったこと」を読み直すまでは、声つきの動画は非公開の確認用にとどめる。
 - 2026-12-15 再確認: virvoxproject.com は503(メンテ中)のまま。VOICEVOXソフトウェア規約(hiroshiba.jp)は商用可・クレジット必須を再確認。
+- 2026-12-15 再確認: virvoxproject.com は全ページ503(メンテ中)。VOICEVOXソフトウェア規約(hiroshiba.jp)は200で、商用可・クレジット必須。声ありの動画は、VirVoxの全文が読めるまで『確認用』のまま。
