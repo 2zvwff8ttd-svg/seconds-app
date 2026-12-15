@@ -19,11 +19,11 @@ def noise(amp,ms,lo=.6,a=.002,d=.05):
     return o
 # 雨のベッド(場面ごとに音量)
 def rain_gain(t):
-    if t<23.6: return .5
-    if t<26.5: return .5+.5*(t-23.6)/2.9
-    if t<T_R: return 1.0
-    if t<T_C: return .35
-    return .18
+    if t<23.6: return .24
+    if t<26.5: return .24+.2*(t-23.6)/2.9
+    if t<T_R: return .44
+    if t<T_C: return .16
+    return .08
 p1=p2=0;sm=0
 for i in range(len(buf)):
     t=i/SR;n=random.uniform(-1,1);p1=.82*p1+.18*n;p2=.97*p2+.03*n;x=(p1-p2)
