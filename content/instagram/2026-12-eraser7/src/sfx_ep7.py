@@ -1,5 +1,5 @@
 import math, random, struct, wave, json
-SR=48000; S=json.load(open('../vv/ep7v/sched.json')); DUR=S['total']+1
+SR=48000; S=json.load(open('../vv/ep7b/sched.json')); DUR=S['total']+1
 buf=[0.0]*int(SR*DUR); random.seed(7)
 def add(t,xs,g=1.0):
     i0=int(t*SR)
@@ -20,21 +20,21 @@ def shutter(t): add(t,noise(.35,40,.3,.001,.012)); add(t+.05,noise(.28,50,.3,.00
 def steps(t0,t1,every=.31,amp=.1):
     t=t0
     while t<t1: add(t,noise(amp,80,.7,.002,.03)); add(t+.01,tone(120,amp*.5,70,.002,.04)); t+=every
-# 放課後の部室: 遠いチャイム的な低い環境音と、時計
-add(0,noise(.02,int(S['end']*1000),.97,.8,60))
-t=.5
+add(0,noise(.03,int(S['sA_end']*1000),.97,.8,60))
+add(S['sA_end'],noise(.02,int((S['end']-S['sA_end'])*1000),.97,.8,60))
+# 書く音(ペン)
+t=S['m0']+.4
+while t<S['m1']-.6: add(t,noise(.07,120,.4,.01,.05)); t+=.17
+# 部屋の時計
+t=S['sB']+.3
 while t<S['shutter']-.3: add(t,tone(1400,.012,30,.001,.012)); t+=1.0
-for t in (1.0,): add(t,tone(520,.05,900,.01,.4)); add(t+.4,tone(390,.05,1000,.01,.4))
 # 撮影と消える音
 shutter(S['shutter']); add(S['shutter']+.2,noise(.12,300,.5,.02,.12)); add(S['shutter'],tone(900,.1,900,.01,.35,70))
 add(S['vanish'],tone(80,.16,900,.01,.35,40)); add(S['vanish'],noise(.08,500,.4,.05,.25))
-add(S['shutter']+.55,noise(.1,90,.6,.002,.03)); add(S['shutter']+.65,tone(110,.06,80,.002,.04))  # 写真が落ちる
-# ゆうきが去る足音
-steps(S['leave'],S['leave']+1.8,.31,.08)
-# かなでが走る/歩く
-steps(S['run'],S['run']+1.4,.22,.11)
-add(S['ph0']-.2,noise(.1,160,.5,.005,.06))
 add(S['th5']-.2,tone(70,.1,700,.02,.3))
+for i in range(4): add(S['thH1']+.3+i*.35,noise(.1,90,.5,.003,.04))
+steps(S['leave'],S['leave']+1.2,.3,.09)
+add(S['th7']-.2,tone(60,.1,700,.02,.3))
 t0=S['end']-1.2;n=int(SR*1.2)
 add(t0,[0.10*math.sin(math.pi*(k/n))**2*math.sin(2*math.pi*(90+80*(k/n))*(k/SR)) for k in range(n)])
 add(S['end'],tone(60,.22,1400,.003,.6))
