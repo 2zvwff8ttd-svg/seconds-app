@@ -158,7 +158,7 @@ function figure(P){const pal=PAL[P.who],S=P.s||1,flip=P.flip?-1:1;
   :`<path d="M139 240 Q131 218 138 206 Q148 189 172 189 Q197 190 205 208 Q209 222 202 240 Q199 230 191 224 Q178 216 162 222 Q148 226 141 244Z" fill="${pal.hair}" stroke="#1b2230" stroke-width="1.4" stroke-linejoin="round"/><path d="M172 191 Q166 206 154 218" stroke="${pal.hairHi}" stroke-width="1.8" fill="none" opacity=".55" stroke-linecap="round"/><path d="M146 206 Q162 193 190 201" stroke="${pal.hairHi}" stroke-width="2.4" fill="none" opacity=".85" stroke-linecap="round"/><path d="M184 196 Q192 206 190 218" stroke="${pal.hairHi}" stroke-width="1.5" fill="none" opacity=".45" stroke-linecap="round"/>`;
  const drops=P.wet===false?'':`<path d="M150 268 q-2.6 6 0 10 q2.6 -4 0 -10z" fill="#d7e6f3" stroke="#8aa6bd" stroke-width=".8" opacity=".9"/>`;
  let head=`<g transform="translate(${P.hx||0} ${(P.hy||0)+nodY}) rotate(${(P.tilt||0)+nod} 170 292)"><ellipse cx="141" cy="252" rx="4.5" ry="8" fill="#e0bd9b" stroke="#1b2230" stroke-width="1.3"/><path d="M141 242 Q139 280 170 292 Q201 280 199 242 Q199 208 170 206 Q141 208 141 242Z" fill="#ecccab" stroke="#1b2230" stroke-width="1.5"/><path d="M141 242 Q139 280 170 292 Q158 276 156 250 Q150 232 150 214 Q141 224 141 242Z" fill="#c9a483" opacity=".5"/>${hair}<path d="${brow[0]}" stroke="${pal.hair}" stroke-width="2.4" fill="none"/><path d="${brow[1]}" stroke="${pal.hair}" stroke-width="2.4" fill="none"/>${eyeSvg(157,em,(P.lx||0)+sx,P.ly||0)}${eyeSvg(183,em,(P.lx||0)+sx,P.ly||0)}<path d="M170 262 q-2 8 1 10" stroke="#b58d70" stroke-width="1.4" fill="none"/>${mouth}${drops}</g>`;
- let umb='';if(P.umbOpen!==undefined&&P._hand&&P.umbOpen>0){const h=P._hand,k=P.umbOpen;umb=`<g><line x1="${h.hx}" y1="${h.hy}" x2="${h.hx}" y2="168" stroke="#2a2f38" stroke-width="3" stroke-linecap="round"/><path d="M${h.hx-118*k} 172 Q${h.hx} ${168-110*k} ${h.hx+118*k} 172 Q${h.hx+88*k} 160 ${h.hx+60*k} 172 Q${h.hx+30*k} 160 ${h.hx} 172 Q${h.hx-30*k} 160 ${h.hx-60*k} 172 Q${h.hx-88*k} 160 ${h.hx-118*k} 172Z" fill="#b4707e" stroke="#1b2230" stroke-width="1.6"/><path d="M${h.hx-118*k} 172 Q${h.hx-88*k} 160 ${h.hx-60*k} 172 M${h.hx-30*k} 172 Q${h.hx} 160 ${h.hx+30*k} 172 M${h.hx+60*k} 172 Q${h.hx+88*k} 160 ${h.hx+118*k} 172" fill="none" stroke="#e8c9cf" stroke-width="2.2" opacity=".8"/></g>`}
+ let umb='';if(P.umbOpen!==undefined&&P._hand&&P.umbOpen>0){const h=P._hand,k=P.umbOpen;umb=`<g><line x1="${h.hx}" y1="${h.hy}" x2="${h.hx}" y2="168" stroke="#2a2f38" stroke-width="3" stroke-linecap="round"/><path d="M${h.hx-152*k} 172 Q${h.hx} ${168-132*k} ${h.hx+152*k} 172 Q${h.hx+114*k} 160 ${h.hx+76*k} 172 Q${h.hx+38*k} 160 ${h.hx} 172 Q${h.hx-38*k} 160 ${h.hx-76*k} 172 Q${h.hx-114*k} 160 ${h.hx-152*k} 172Z" fill="#b4707e" stroke="#1b2230" stroke-width="1.6"/><path d="M${h.hx-152*k} 172 Q${h.hx-114*k} 160 ${h.hx-76*k} 172 M${h.hx-38*k} 172 Q${h.hx} 160 ${h.hx+38*k} 172 M${h.hx+76*k} 172 Q${h.hx+114*k} 160 ${h.hx+152*k} 172" fill="none" stroke="#e8c9cf" stroke-width="2.2" opacity=".8"/></g>`}
  if(P.arms==='stick'&&P._hand){const h=P._hand;umb=`<line x1="${h.hx}" y1="${h.hy+4}" x2="${h.hx+6}" y2="${h.hy+70}" stroke="#2a2f38" stroke-width="4" stroke-linecap="round"/>`}
  return `<g transform="translate(${P.x+sway*S} ${P.y+bounce}) scale(${flip*S} ${S}) translate(-170 -522)"><g transform="translate(0 ${br}) rotate(${lean.toFixed(2)} 170 500)">${s}${bodyFill}${armsFront}${neck}${head}${umb}</g></g>`}
 // ---------- 台詞(字幕と口パク) ----------
@@ -189,14 +189,14 @@ function renderW(t){
  let rikuX=215,walk;if(t>=21.6){const u=(t-21.6);rikuX=215+Math.max(0,u*u*60+u*50);walk=(t-21.6)*14}
  // ゆうき: 左から入り(2.4〜5.0)、会話、傘を開いて26秒に左へ去る
  let yx=95,ywalk,yarms='hang',umbOpen;
- if(t<5.2){yx=kf(t,[[2.2,-70],[5.0,95]]);ywalk=(t>2.2&&t<5.0)?(t-2.2)*10:undefined;umbOpen=t<3.2?1:(t<3.7?1-(t-3.2)/.5:0);yarms=t<3.7?'umb':'stick'}
+ if(t<5.2){yx=kf(t,[[2.4,-70],[5.0,95]]);ywalk=(t>2.4&&t<5.0)?(t-2.4)*10:undefined;umbOpen=t<3.7?1:(t<4.2?1-(t-3.7)/.5:0);yarms=t<4.2?'umb':'stick'}
  else if(t<12.4){yarms='stick'}
  else if(t<14.8){yarms='watch'}
  else if(t<25.6){yarms='stick'}
  if(t>=25.6){umbOpen=clamp((t-25.6)/.4);yarms='umb';if(t>=26.4){yx=95-(t-26.4)*45;ywalk=(t-26.4)*10}}
  // 18.3〜 紙 落下
  const ent=(who)=>({});
- const rk=figure({who:'riku',x:rikuX,y:522,s:1,arms:'pocket',walk,t,flip:t<21.6?true:false,mouth:sp('riku')*(t<21.6?1:0),mood:(t>=19.4&&t<21.2)?'smile':'sad',eyes:(t>=3.0&&t<4.4)?'wide':((t>=10&&t<13)?'n':'down'),lx:(t>=3.0&&t<4.4)?-3:(t>=10&&t<13?-2:0),brow:(t>=3.0&&t<4.4)?'up':'sad',tilt:(t>=17.4&&t<19)?-4:0,blink:bl&&!walk});
+ const rk=figure({who:'riku',x:rikuX,y:522,s:1,arms:'pocket',walk,t,flip:t<21.6?true:false,mouth:sp('riku')*(t<21.6?1:0),mood:(t>=19.4&&t<21.2)?'smile':'sad',eyes:(t>=3.5&&t<4.9)?'wide':((t>=10&&t<13)?'n':'down'),lx:(t>=3.5&&t<4.9)?-3:(t>=10&&t<13?-2:0),brow:(t>=3.5&&t<4.9)?'up':'sad',tilt:(t>=17.4&&t<19)?-4:0,blink:bl&&!walk});
  const yk=figure({who:'yuki',x:yx,y:522,s:1,arms:yarms,umbOpen:umbOpen,walk:ywalk,t,mouth:sp('yuki'),mood:'neutral',eyes:'n',lx:(t<12)?3:(yarms==='watch'?0:3),ly:yarms==='watch'?3:0,brow:t>=13.6&&t<17?'neutral':'neutral',blink:bl,wet:false,tilt:yarms==='watch'?5:0});
  document.getElementById('charsW').innerHTML=yk+rk;
  // 紙
@@ -278,7 +278,7 @@ window.render=(t)=>{
  if(s&&t<T_END){const [n,col]=NM[s[2]];sub.style.display='block';sub.innerHTML=`<div class="box"><div class="by"><i style="background:${col}"></i>${n}${s[4]||s[5]||(s[4]==='th'||s[5]==='th')?'':''}${(s[4]==='th')?'の心の声':''}</div><div class="tx ${s[4]==='th'?'th':''}">${s[3]}</div></div>`;sub.style.opacity=clamp((t-s[0])/.15)}
  else sub.style.display='none';
  // 冒頭
- const hk=document.getElementById('hook');hk.style.display=t<4.0?'block':'none';hk.style.opacity=t<3.5?clamp(t/.4):clamp((4.0-t)/.5);
+ const hk=document.getElementById('hook');hk.style.display=t<3.2?'block':'none';hk.style.opacity=t<2.7?clamp(t/.4):clamp((3.2-t)/.5);
  // 終わり
  const en=document.getElementById('end');en.style.display=t>=T_END?'block':'none';en.style.opacity=out3(clamp((t-T_END)/.4));
  return null};
