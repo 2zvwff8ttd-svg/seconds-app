@@ -71,7 +71,7 @@ svg#v{position:absolute;left:0;top:0;display:block}
 </svg>
 <div id="hook"><div class="p"><div class="h">戻ってきた<b>りく</b>は、<br>嘘をついた。</div></div></div>
 <div id="sub"></div>
-<div id="end"><div class="h">言ってないのに、<br>りくは<span style="color:#D9480F">「カメラ」</span>と<br>言った。</div><div class="s">第5話 おわり｜つづく</div><div class="hd">マジ暇｜@majihima.app</div><div style="position:absolute;left:36px;top:552px;font-size:10px;color:#9a968f;line-height:1.6">VOICEVOX:玄野武宏 / VOICEVOX:白上虎太郎 / VOICEVOX:冥鳴ひまり</div></div>
+<div id="end"><div class="h">言ってないのに、<br>りくは<span style="color:#D9480F">「カメラ」</span>と<br>言った。</div><div class="s" style="top:440px">第5話 おわり｜つづく</div><div class="hd">マジ暇｜@majihima.app</div><div style="position:absolute;left:36px;top:552px;font-size:10px;color:#9a968f;line-height:1.6">VOICEVOX:玄野武宏 / VOICEVOX:白上虎太郎 / VOICEVOX:冥鳴ひまり</div></div>
 <script>
 const NS='http://www.w3.org/2000/svg';
 const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const out3=x=>1-Math.pow(1-x,3);
@@ -152,14 +152,14 @@ const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]==='say'&&t>=SCH[x[0
 const blinkAt=(t,list)=>list.some(c=>Math.abs(t-c)<.09);
 const GR=['EN','ST'];const only=(id)=>GR.forEach(g=>document.getElementById(g).style.display=g===id?'block':'none');
 function sceneEN(t){only('EN');
- document.getElementById('doorPanel').setAttribute('width','10');
+ const o=kf(t,[[1.5,0],[2.0,1]]);document.getElementById('doorPanel').setAttribute('width',(118*(1-o)+10*o).toFixed(1));
  document.getElementById('outside').setAttribute('fill','#e3dccb');
  document.getElementById('nightTint').setAttribute('opacity',0.02);
  const hide=t>=SCH.th1;const pk=t>=SCH.r3;
- const yk=figure({who:'yuki',x:175,y:552,s:1.0,arms:t>=SCH.y1?'pocket':'hang',t,mood:'neutral',eyes:t>=SCH.th1?'wide':'wide',lx:3,brow:t>=SCH.th1?'up':'up',mouth:speak('yuki',t),wet:false,blink:blinkAt(t,[8.5,14])});
+ const yx=kf(t,[[0,115],[1.3,175]]);const yk=figure({who:'yuki',x:yx,y:552,s:1.0,arms:t>=SCH.y1?'pocket':'hang',walk:t<1.3?t*8:undefined,t,mood:'neutral',eyes:t>=SCH.th1?'wide':'wide',lx:3,brow:t>=SCH.th1?'up':'up',mouth:speak('yuki',t),wet:false,blink:blinkAt(t,[8.5,14])});
  const rk=figure({who:'riku',x:352,y:552,s:1.0,arms:'pocket',t,flip:true,mood:'sad',eyes:(t<SCH.r3)?'n':'down',lx:(t<SCH.r3)?-3:-4,ly:(t<SCH.r3)?0:4,brow:'sad',mouth:speak('riku',t),wet:false,blink:blinkAt(t,[5.2,10.5])});
- document.getElementById('charsOut').innerHTML=rk;document.getElementById('charsEN').innerHTML=yk;
- return {x:kf(t,[[0,235],[SCH.r2+1,240],[SCH.r3-.5,250],[SCH.s1_end,255]]),y:370,z:kf(t,[[0,1.05],[SCH.r3-.5,1.1],[SCH.r3,1.2],[SCH.s1_end,1.18]])}}
+ document.getElementById('charsOut').innerHTML=o>.4?rk:'';document.getElementById('charsEN').innerHTML=yk;
+ return {x:kf(t,[[0,235],[2.2,235],[SCH.r2+1,240],[SCH.r3-.5,250],[SCH.s1_end,255]]),y:370,z:kf(t,[[0,1.05],[SCH.r3-.5,1.1],[SCH.r3,1.2],[SCH.s1_end,1.18]])}}
 function sceneST(t){only('ST');
  const away=t>=SCH.r4&&t<SCH.tk2;
  const kn=figure({who:'kana',x:125,y:640,s:1.12,arms:'hang',t,cut:true,mood:'sad',eyes:(t>=SCH.r4)?'n':'n',lx:(t>=SCH.r4)?3:3,brow:(t>=SCH.tk1)?'up':'sad',mouth:speak('kana',t),wet:false,tilt:0,blink:blinkAt(t,[SCH.k1+1,SCH.tk2+2])});

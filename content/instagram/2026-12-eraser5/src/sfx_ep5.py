@@ -16,6 +16,12 @@ def noise(amp,ms,lo=.6,a=.002,d=.05):
     for k in range(n):
         p=lo*p+(1-lo)*random.uniform(-1,1); o.append(amp*e[k]*p*3)
     return o
+def chime(t): add(t,tone(988,.16,700,.004,.25)); add(t+.45,tone(740,.16,900,.004,.3))
+def door(t): add(t,noise(.12,380,.9,.05,.18)); add(t+.05,tone(140,.06,300,.01,.12,100))
+chime(.4)
+t=.05
+while t<1.3: add(t,noise(.1,80,.7,.002,.03)); add(t+.01,tone(120,.05,70,.002,.04)); t+=.31
+door(1.5)
 # 朝の風と、遠い車
 add(0,noise(.03,int(S['s1_end']*1000),.97,.8,40),1.0)
 add(S['s1_end'],noise(.035,int((S['end']-S['s1_end'])*1000),.97,.5,40),1.0)
