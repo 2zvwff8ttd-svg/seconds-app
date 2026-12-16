@@ -61,7 +61,7 @@ svg='''<svg id="v" width="390" height="693" viewBox="0 0 390 693" xmlns="http://
 logic='''
 const SCH=%SCH%;const D=SCH.dur;
 const NM={yuki:['ゆうき','#5b7a4e'],riku:['りく','#4a6fa5'],kana:['かなで','#8b6aa0'],mom:['お店の人','#b5543f']};
-const LINES=[['d1','kana','ここ、よさそうなお店。入ろう','say'],['d2','yuki','おれ、お腹すいた','say'],['m1','mom','お待たせしました。<br>日替わり定食です','say'],['rt1','riku','…あの人は','th'],['rt2','riku','…ゆうきの、母さん…','th'],['rt2b','riku','…あの人は、ゆうきを覚えてない','th'],['rt2c','riku','…おれ以外みんな、<br>記憶が消えちゃってるんだ','th'],['y1','yuki','いただきます。…おいしいね','say'],['k1','kana','ほんと。落ち着く味','say'],['m2','mom','ふふ、ありがとうございます。<br>ごゆっくり','say'],['k2','kana','りく、泣いてるの？','say'],['yw','yuki','…え、りく？<br>なんで泣いてんだよ（笑）','say'],['r2','riku','…ご飯が、おいしくて','say'],['y2','yuki','ごちそうさまでした。<br>…また来よう','say'],['ty','yuki','…なんでだろう。<br>あの店、少し懐かしかった','th'],['fy','yuki','今日バイトなんだよ。<br>また今度でいい？','fl'],['fr','riku','…そっか。また今度、な','fl'],['rt3','riku','…あのとき落とした写真は、<br>雨で破れてた','th'],['rt4','riku','…だから、あの人だけ、戻ったんだ','th']];
+const LINES=[['d1','kana','ここ、よさそうなお店。入ろう','say'],['d2','yuki','おれ、お腹すいた','say'],['th0','yuki','…この3ヶ月、母さんを探した。<br>でも、手がかりは見つからなかった','th'],['m1','mom','お待たせしました。<br>日替わり定食です','say'],['rt1','riku','…あの人は','th'],['rt2','riku','…ゆうきの、母さん…','th'],['rt2b','riku','…あの人は、ゆうきを覚えてない','th'],['rt2c','riku','…おれ以外みんな、<br>記憶が消えちゃってるんだ','th'],['rt2d','riku','…言えない。<br>あの人は、ゆうきを覚えてないから','th'],['y1','yuki','いただきます。…おいしいね','say'],['k1','kana','ほんと。落ち着く味','say'],['m2','mom','ふふ、ありがとうございます。<br>ごゆっくり','say'],['k2','kana','りく、泣いてるの？','say'],['yw','yuki','…え、りく？<br>なんで泣いてんだよ（笑）','say'],['r2','riku','…ご飯が、おいしくて','say'],['y2','yuki','ごちそうさまでした。<br>…また来よう','say'],['ty','yuki','…なんでだろう。<br>あの店、少し懐かしかった','th'],['fy','yuki','今日バイトなんだよ。<br>また今度でいい？','fl'],['fr','riku','…そっか。また今度、な','fl'],['rt3','riku','…あのとき落とした写真は、<br>雨で破れてた','th'],['rt4','riku','…だから、あの人だけ、戻ったんだ','th']];
 const speak=(who,t)=>{const l=LINES.find(x=>x[1]===who&&x[3]!=='th'&&t>=SCH[x[0]]&&t<SCH[x[0]]+D[x[0]]);return l?(.4+.55*Math.abs(Math.sin(t*13))):0};
 const blinkAt=(t,list)=>list.some(c=>Math.abs(t-c)<.09);
 const GR=['DN','ST','EV'];const only=(id)=>GR.forEach(g=>document.getElementById(g).style.display=g===id?'block':'none');
@@ -75,9 +75,9 @@ function sceneDN(t){only('DN');
  const mm=figure({who:'mom',x:358,y:640,s:1.12,arms:'hang',t,cut:true,flip:true,mood:'smile',eyes:'n',lx:-3,brow:'neutral',mouth:speak('mom',t),wet:false,blink:blinkAt(t,[SCH.m1-.5,SCH.m2+2])})+apron(358,640,1.12);
  document.getElementById('charsDN').innerHTML=kn+yk+rk+mm;
  const mom=(t>=SCH.m1-.3&&t<SCH.m1+D.m1+.4)||(t>=SCH.m2-.3&&t<SCH.m2+D.m2+.4);
- const rk2=(t>=SCH.rt1-.3&&t<SCH.rt2c+D.rt2c+.8)||(t>=SCH.k2-.3&&t<SCH.r2+D.r2+.8);
+ const rk2=(t>=SCH.rt1-.3&&t<SCH.rt2d+D.rt2d+.8)||(t>=SCH.k2-.3&&t<SCH.r2+D.r2+.8);
  let tx=190,ty=420,tz=.95;
- if(mom){tx=340;ty=430;tz=1.45}else if(rk2){tx=244;ty=420;tz=1.65}else if(t>=SCH.y1-.2&&t<SCH.m2-.3){tx=110;ty=420;tz=1.3}
+ if(mom){tx=340;ty=430;tz=1.45}else if(rk2){tx=244;ty=420;tz=1.65}else if(t>=SCH.th0-.2&&t<SCH.th0+D.th0+.4){tx=142;ty=420;tz=1.55}else if(t>=SCH.y1-.2&&t<SCH.m2-.3){tx=110;ty=420;tz=1.3}
  const sm=window.__c||(window.__c={x:tx,y:ty,z:tz,t:t});
  const dt=Math.min(.1,Math.abs(t-sm.t));const k=Math.min(1,dt*7);if(t<sm.t){sm.x=tx;sm.y=ty;sm.z=tz}else{sm.x+=(tx-sm.x)*k;sm.y+=(ty-sm.y)*k;sm.z+=(tz-sm.z)*k}sm.t=t;
  return {x:sm.x,y:sm.y,z:sm.z}}
