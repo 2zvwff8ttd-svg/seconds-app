@@ -1,6 +1,6 @@
 import sys, json, wave, struct, subprocess; sys.path.insert(0,'.')
 from vv import make
-VO={'yuki':(11,1.0,0.0,1.0),'riku':(12,1.0,-0.03,0.88),'kana':(14,0.95,0.0,1.0)}
+VO={'yuki':(99,1.0,0.0,1.0),'riku':(55,1.0,0.0,1.0),'kana':(14,0.95,0.0,1.0)}
 LINES=[
  ('th1','yuki','…かなでには、写真を見られた','th'),
  ('th2','yuki','…でも、おれは消えてない','th'),
@@ -13,7 +13,7 @@ LINES=[
  ('y2','yuki','…何でも、ない','say'),
  ('k3','kana','…やっぱり、あなたなんだ','say'),
 ]
-s=make({0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15})
+s=make(set(range(24)))
 D={}
 for key,who,text,kind in LINES:
     sid,sp,pi,inton=VO[who]
