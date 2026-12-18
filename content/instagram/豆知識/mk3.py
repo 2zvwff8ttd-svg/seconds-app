@@ -23,7 +23,7 @@ def build(name,segs,scenes,total,ttop=1120,th=720,vy=0,gfile='grad.png',gy=740):
     parts=[]
     for k,(f,ss,dur,vf) in enumerate(segs):
         o=f'{name}_seg{k}.mp4'
-        subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',str(ss),'-t',str(dur),'-i',f'clips/{f}','-vf',vf+',fps=30,format=yuv420p','-an','-c:v','libx264','-crf','16',o],check=True)
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-stream_loop','-1','-ss',str(ss),'-t',str(dur),'-i',f'clips/{f}','-vf',vf+',fps=30,format=yuv420p','-an','-c:v','libx264','-crf','16',o],check=True)
         parts.append(o)
     open(name+'_cat.txt','w').write(''.join(f"file '{p}'\n" for p in parts))
     subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',name+'_cat.txt','-c','copy',name+'_band.mp4'],check=True)
