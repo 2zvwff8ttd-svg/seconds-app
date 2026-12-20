@@ -2,7 +2,7 @@ import subprocess
 from mk3 import *
 def C(fr): return f"crop=540:720:(iw-540)*{fr}:0,scale=1080:1440:flags=lanczos"
 Y='#ffd400';W='#ffffff';R='#ff5a4d'
-specs=[('cx1','31413.mp4',1,C(0.5),[("友達5人に",96,W),("「今日、暇？」",110,Y),("と送った結果…",84,W)]),
+specs=[('cx1','31413.mp4',1,C(0.5)+',eq=brightness=0.10:gamma=1.35:saturation=1.1',[("友達5人に",96,W),("「今日、暇？」",110,Y),("と送った結果…",84,W)]),
        ('cx2','4513.mp4',3,C(0.5),[("暇なのに",90,W),("「遊ぼ」が言えない",84,Y),("理由、3つ",96,W)])]
 for name,clip,t,vf,top in specs:
     render_pngs(name,[sc(0,1,top,[])],225,560)
