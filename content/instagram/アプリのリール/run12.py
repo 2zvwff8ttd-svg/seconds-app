@@ -1,0 +1,44 @@
+import json,subprocess
+from mk3 import *
+N=json.load(open('../vv/nar9/index.json'))['m1']
+def C(fr): return f"crop=540:720:(iw-540)*{fr}:0,scale=1080:1440:flags=lanczos"
+def APP(y,hold): return f"crop=1080:1440:0:{y},tpad=stop_mode=clone:stop_duration={hold}"
+Y='#ffd400';W='#ffffff';G='#ffffffa6'
+KW=dict(ttop=225,th=520,vy=480,gfile='grad_up.png',gy=480)
+L=[round(max(2.6,d+0.3),2) for d in N]
+scenes=[];segs=[];starts=[];t=0.0
+def S(a,b,top,bot=None): scenes.append(sc(round(a,2),round(b,2),top,bot or []))
+def narr(i,at): starts.append(at+0.1)
+# 0..4 実写
+spec=[
+ ([("あなた今、",90,W),("暇で、一人で",100,Y),("この動画",84,W),("見てますね",84,W)],'31413.mp4',1,C(0.5)),
+ ([("休みの日、",84,W),("家で一人で",96,Y),("このまま終わるのが",66,W),("嫌でした",84,W)],'48611.mp4',3,C(0.5)),
+ ([("暇な時間を",72,W),("一人で過ごした",90,Y),("後で聞いたら",70,W),("他にも暇な友達がいた",70,Y)],'48578.mp4',0,C(0.7)),
+ ([("暇な時間は、",84,W),("一人で",110,Y),("過ごさなくていい",84,W)],'8900.mp4',2,C(0.45)),
+ ([("暇な友達同士が",76,W),("すぐ遊べる",100,Y),("一人の暇を",76,W),("なくしたい",96,Y)],'5891.mp4',1,C(0.5)),
+]
+for i,(top,clip,ss,vf) in enumerate(spec):
+    S(t,t+L[i],top); segs.append((clip,ss,L[i],vf)); starts.append(t+0.1); t+=L[i]
+# 5 アプリを作りました(ホーム)
+S(t,t+L[5],[("暇な友達が",84,W),("すぐ分かる",110,Y),("アプリを作りました",72,W)]); segs.append(('skitA.mp4',41.5,0.1,APP(330,12),L[5])); starts.append(t+0.1); t+=L[5]
+# 6 1週間分の暇・重なり(ホームの下)
+S(t,t+L[6],[("1週間分の暇が見える",72,W),("重なったら通知",96,Y),("ホームで確認できる",66,W)]); segs.append(('skitA.mp4',41.5,0.1,APP(480,12),L[6])); starts.append(t+0.1); t+=L[6]
+# 7 今暇ボタン→通知→チャット (3つに分ける)
+d7=L[7]; a=round(d7*0.34,2); b=round(d7*0.34,2); c=round(d7-a-b,2)
+S(t,t+a,[("急に暇になったら",72,W),("今暇ボタン",120,Y)]); segs.append(('skitA.mp4',41.5,0.1,APP(330,12),a))
+S(t+a,t+a+b,[("友達全員に",84,W),("通知がいく",110,Y)]); segs.append(('skitA.mp4',40.0,1.8,APP(250,12),b))
+S(t+a+b,t+d7,[("そこから",84,W),("チャットへ",110,Y)]); segs.append(('skitA.mp4',44.3,2.4,APP(300,12),c))
+starts.append(t+0.1); t+=d7
+# 8,9
+S(t,t+L[8],[("断られるこわさは",72,W),("小さくなる",110,Y),("暇な人同士で",76,W),("遊べる",96,Y)]); segs.append(('5891.mp4',3,L[8],C(0.5))); starts.append(t+0.1); t+=L[8]
+S(t,t+L[9],[("暇な友達は、",84,W),("きっと近くにいる",96,Y)],[("プロフィールのリンクから",52,W),("マジ暇｜友達に「今暇」を送るアプリ",34,G)]); segs.append(('8900.mp4',6,L[9],C(0.3))); starts.append(t+0.1); t+=L[9]
+t=round(t,2)
+build('rm1',segs,scenes,t,**KW)
+wavs=[f'../vv/nar9/m1_{i}.wav' for i in range(10)]
+inp=[];fl=''
+for i,w in enumerate(wavs):
+    inp+=['-i',w]; fl+=f'[{i}:a]adelay={int(starts[i]*1000)}|{int(starts[i]*1000)}[a{i}];'
+fl+=''.join(f'[a{i}]' for i in range(10))+'amix=inputs=10:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[aout]'
+subprocess.run(['ffmpeg','-y','-loglevel','error',*inp,'-filter_complex',fl,'-map','[aout]','-t',str(t),'rm1_nar.wav'],check=True)
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i','rm1.mp4','-i','rm1_nar.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','rm1_voice.mp4'],check=True)
+print('rm1',t,'s',len(scenes),'scenes',len(segs),'segs')
